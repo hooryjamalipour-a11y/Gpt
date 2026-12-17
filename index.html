@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>اسکنر چندوجهی زبان بدن | قفل سوژه + ضد کات</title>
+  <title>اسکنر چندوجهی زبان بدن | تحلیل رفتاری دقیق</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" media="print" onload="this.media='all'" />
   <style>
     :root {
@@ -277,6 +277,29 @@
       margin-bottom: 8px;
     }
 
+    .category-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-chip {
+      background: rgba(153, 27, 27, 0.28);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fee2e2;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .cat-chip.ok {
+      background: rgba(46, 204, 113, 0.14);
+      border-color: rgba(46, 204, 113, 0.45);
+      color: #bbf7d0;
+    }
+
     .log-box {
       font-size: 0.76rem;
       color: var(--muted);
@@ -336,7 +359,7 @@
   <div class="app">
     <div class="card">
       <div class="header">
-        <h1>اسکنر چندوجهی زبان بدن (پایدار + ضد کات + قفل سوژه)</h1>
+        <h1>اسکنر چندوجهی زبان بدن (دسته‌بندی دقیق رفتاری)</h1>
         <span id="modelStatus" class="status-pill busy">بررسی کش آفلاین...</span>
       </div>
 
@@ -358,7 +381,7 @@
     <div class="card">
       <div class="stage-wrap">
         <div id="placeholder" class="placeholder">
-          ویدیوی سخنرانی یا مصاحبه را انتخاب کن؛ سیستم بهینه برای ویدیوهای طولانی، مقاوم در برابر کات و جامپ‌کات، و قفل‌شده فقط روی سوژه اصلی است.
+          ویدیوی سخنرانی یا مصاحبه را انتخاب کن؛ سیستم به‌صورت خودکار روی چهره غالب قفل می‌شود و هر نشانه رفتاری را دقیقاً با عنوان خودش شمارش و ثبت می‌کند.
         </div>
         <canvas id="outCanvas" style="display:none;"></canvas>
       </div>
@@ -389,10 +412,10 @@
         </div>
 
         <div class="field">
-          <label><span>قفل هویت روی سوژه اصلی (نادیده گرفتن مجری)</span></label>
+          <label><span>قفل هویت روی سوژه اصلی</span></label>
           <select id="lockMode">
-            <option value="first" selected>قفل روی فرد اول ویدیو (نادیده گرفتن بقیه)</option>
-            <option value="dominant">قفل روی چهره غالب (کسی که بیشتر در ویدیو هست)</option>
+            <option value="dominant" selected>چهره غالب (کسی که بیشترین بار دیده می‌شود)</option>
+            <option value="first">فرد اول ویدیو (نادیده گرفتن بقیه)</option>
             <option value="off">غیرفعال (تحلیل تمام چهره‌ها)</option>
           </select>
         </div>
@@ -402,9 +425,9 @@
         <div class="field">
           <label>
             <span>سخت‌گیری موتور علمی (تغییر آنی)</span>
-            <strong id="sensLabel">استاندارد علمی (۵۰٪)</strong>
+            <strong id="sensLabel">سخت‌گیری کامل (۸۰٪)</strong>
           </label>
-          <input id="sensitivity" type="range" min="25" max="80" value="50" />
+          <input id="sensitivity" type="range" min="25" max="80" value="80" />
         </div>
 
         <div class="field">
@@ -432,7 +455,7 @@
         <div>پلک پایه<strong id="statBpm">-</strong></div>
         <div>کات فیلترشده<strong id="statCuts">-</strong></div>
         <div>فریم فرد غیر<strong id="statIgnored">-</strong></div>
-        <div>نتیجه نهایی<strong id="statClusters">-</strong></div>
+        <div>مجموع نشانه‌ها<strong id="statClusters">-</strong></div>
       </div>
 
       <div class="btn-row">
@@ -445,8 +468,11 @@
 
     <div class="card">
       <div class="log-header">
-        <span>گزارش چندوجهی سوژه اصلی (چهره + بدن + صدا):</span>
-        <strong id="totalCountBadge" style="color:var(--ok);">صداقت کامل</strong>
+        <span>خلاصه دسته‌بندی و گزارش علمی سوژه اصلی:</span>
+        <strong id="totalCountBadge" style="color:var(--ok);">وضعیت عادی</strong>
+      </div>
+      <div id="categorySummary" class="category-summary">
+        <span class="cat-chip ok">وضعیت عادی</span>
       </div>
       <div id="eventLog" class="log-box">
         <div style="opacity:0.65;">هنوز اسکنی انجام نشده است.</div>
@@ -502,23 +528,21 @@
     const phaseLabel = document.getElementById("phaseLabel");
     const phasePercent = document.getElementById("phasePercent");
     const progressFill = document.getElementById("progressFill");
+    const categorySummary = document.getElementById("categorySummary");
     const eventLog = document.getElementById("eventLog");
     const totalCountBadge = document.getElementById("totalCountBadge");
 
-    // بوم‌های سبک و مجزا برای جلوگیری از افت سرعت و هنگ در ویدیوهای طولانی
     const faceCanvas = document.createElement("canvas");
     const faceCtx = faceCanvas.getContext("2d", { alpha: false });
 
     const poseCanvas = document.createElement("canvas");
     const poseCtx = poseCanvas.getContext("2d", { alpha: false });
 
-    // بوم مینیاتوری تشخیص کات و جامپ‌کات (۳۲ در ۱۸ پیکسل)
     const cutCanvas = document.createElement("canvas");
     cutCanvas.width = 32;
     cutCanvas.height = 18;
     const cutCtx = cutCanvas.getContext("2d", { alpha: false, willReadFrequently: true });
 
-    // بوم مینیاتوری امضای ظاهری چهره برای قفل هویت (۱۶ در ۱۶ پیکسل)
     const sigCanvas = document.createElement("canvas");
     sigCanvas.width = 16;
     sigCanvas.height = 16;
@@ -531,7 +555,7 @@
     const COOLDOWN_AFTER_ALERT_SEC = 2.0;
     const CUT_GUARD_AFTER_SEC = 0.85;
     const CUT_GUARD_BEFORE_SEC = 0.15;
-    const SCAN_INTERVAL_SEC = 0.085; // ~۱۲ فریم بر ثانیه (تعادل عالی دقت ریزحالات و پایداری بالای ۱ دقیقه)
+    const SCAN_INTERVAL_SEC = 0.085;
 
     const FACE_CONTOURS = {
       lBrow: [70, 63, 105, 66, 107],
@@ -556,7 +580,7 @@
     let selectedFile = null;
     let faceTsMs = 0;
     let poseTsMs = 0;
-    let mode = "idle"; // idle | scanning | exporting | previewing
+    let mode = "idle";
     let abortFlag = false;
     let rafId = null;
     let vfcId = null;
@@ -564,19 +588,17 @@
     let outputUrl = null;
     let wakeLock = null;
 
-    // کش فشرده مرحله ۱ (ذخیره تا ۲ کاندید چهره + بدن + کات + صدا برای بازمحاسبه آنی)
     let rawScan = {
       valid: false,
       duration: 0,
-      frames: [], // [{ t, hardCut, cutMad, candidates: [{ box, faceCoords, data, sig }], body, posePts }]
-      voicePitch: [], // [{ t, f0 }]
+      frames: [],
+      voicePitch: [],
       totalFrames: 0
     };
 
-    // نتیجه تحلیل علمی پس از قفل هویت و فیلتر کات
     let analysisResult = {
       alerts: [],
-      targetVisuals: [], // [{ t, box, faceCoords, posePts }] (برای فرد غیر، خالی است)
+      targetVisuals: [],
       baselineBpm: 0,
       cutCount: 0,
       ignoredFrames: 0
@@ -596,16 +618,26 @@
       return toPersianDigits((bytes / (1024 * 1024)).toFixed(1));
     }
 
-    function getCounterLabel(count) {
-      if (count <= 0) return "صداقت کامل";
-      if (count === 1) return "یک دروغ";
-      return `${toPersianDigits(count)} دروغ`;
-    }
-
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${toPersianDigits(String(m).padStart(2, "0"))}:${toPersianDigits(String(s).padStart(2, "0"))}`;
+    }
+
+    function buildCategoryTally(alerts, upToTime = Infinity) {
+      const map = new Map();
+      for (const a of alerts) {
+        if (a.startT <= upToTime) {
+          map.set(a.category, (map.get(a.category) || 0) + 1);
+        } else {
+          break;
+        }
+      }
+      const list = [];
+      for (const [category, count] of map.entries()) {
+        list.push({ category, count });
+      }
+      return list;
     }
 
     function setStatus(text, type = "") {
@@ -650,7 +682,11 @@
 
     function updateSensLabel() {
       const v = Number(sensitivityEl.value);
-      const label = v <= 38 ? "حساس" : v <= 60 ? "استاندارد علمی" : "خیلی سخت‌گیر";
+      let label;
+      if (v >= 75) label = "سخت‌گیری کامل";
+      else if (v >= 60) label = "سخت‌گیر";
+      else if (v >= 45) label = "استاندارد علمی";
+      else label = "حساس";
       sensLabel.textContent = `${label} (${toPersianDigits(v)}٪)`;
     }
     updateSensLabel();
@@ -669,7 +705,7 @@
     lockModeEl.addEventListener("change", recomputeIfCached);
 
     // =========================================================================
-    // ۱. کش دائمی آفلاین (جداسازی GPU چهره و CPU بدن برای رفع کامل هنگ > ۱ دقیقه)
+    // ۱. کش دائمی آفلاین (چهره روی GPU + بدن روی CPU برای پایداری ویدیوهای طولانی)
     // =========================================================================
 
     function detectWasmSimd() {
@@ -891,7 +927,6 @@
         const { FaceLandmarker, PoseLandmarker } = mpModule;
         const offlineFileset = { wasmLoaderPath: wasmLoaderUrl, wasmBinaryPath: wasmBinaryUrl };
 
-        // numFaces: 2 برای تفکیک سوژه اصلی از مجری در کادرهای دو نفره یا کلوزآپ
         const faceOpts = {
           outputFaceBlendshapes: true,
           outputFacialTransformationMatrixes: true,
@@ -914,7 +949,6 @@
           });
         }
 
-        // اجرای PoseLandmarker روی CPU (بدون تداخل WebGL با GPU چهره -> رفع هنگ بالای ۱ دقیقه)
         try {
           poseLandmarker = await PoseLandmarker.createFromOptions(offlineFileset, {
             runningMode: "VIDEO",
@@ -925,13 +959,12 @@
             baseOptions: { modelAssetBuffer: new Uint8Array(poseRawBuf.slice(0)), delegate: "CPU" }
           });
         } catch (poseErr) {
-          console.warn("PoseLandmarker unavailable:", poseErr);
           poseLandmarker = null;
         }
 
         setModelProgress(
           allFromCache
-            ? "از کش دائمی آفلاین بارگذاری شد (آماده برای ویدیوهای طولانی)"
+            ? "از کش دائمی آفلاین بارگذاری شد"
             : "دانلود شد و برای همیشه در حافظه آفلاین ذخیره گردید",
           100,
           true
@@ -970,7 +1003,7 @@
     initModelsOfflineFirst();
 
     // =========================================================================
-    // ۲. کانال صوتی غیرمسدودکننده (۸ کیلوهرتز + Async Chunking — بدون هنگ روی ویدیوهای طولانی)
+    // ۲. کانال صوتی غیرمسدودکننده (۸ کیلوهرتز + Async Chunking)
     // =========================================================================
 
     async function extractVocalPitchTrackAsync(file) {
@@ -990,7 +1023,6 @@
         }
         if (abortFlag) return [];
 
-        // نرخ ۸ کیلوهرتز (کاملاً کافی برای فرکانس حنجره ۷۵ تا ۳۶۰ هرتز و ۴ برابر سبک‌تر)
         const sr = 8000;
         const len = Math.max(1, Math.ceil(decoded.duration * sr));
         const offCtx = new OfflineAudioContext(1, len, sr);
@@ -1001,10 +1033,10 @@
         const rendered = await offCtx.startRendering();
         const pcm = rendered.getChannelData(0);
 
-        const hop = 1200; // هر ۰.۱۵ ثانیه
+        const hop = 1200;
         const win = 256;
-        const minLag = Math.floor(sr / 360); // ۲۲
-        const maxLag = Math.floor(sr / 75);  // ۱۰۶
+        const minLag = Math.floor(sr / 360);
+        const maxLag = Math.floor(sr / 75);
         const totalSteps = Math.max(1, Math.floor((pcm.length - win) / hop));
 
         const track = [];
@@ -1047,7 +1079,6 @@
 
           if (f0 > 0) track.push({ t: start / sr, f0 });
 
-          // تنفس به مرورگر هر ۱۰۰ پنجره تا صفحه حتی برای ویدیوهای طولانی هرگز هنگ نکند
           stepCount++;
           if (stepCount % 100 === 0) {
             setProgress("مرحله ۱: تحلیل خط پایه صدا...", 1 + (stepCount / totalSteps) * 5, "scan");
@@ -1056,13 +1087,12 @@
         }
         return track;
       } catch (e) {
-        console.warn("Voice pitch skipped:", e);
         return [];
       }
     }
 
     // =========================================================================
-    // ۳. تشخیص کات صحنه + امضای دوتایی هویت چهره (برای نادیده گرفتن مجری/افراد دیگر)
+    // ۳. تشخیص کات صحنه + امضای دوتایی هویت چهره
     // =========================================================================
 
     function computeCutMetrics(prevLuma, prevHist) {
@@ -1094,9 +1124,7 @@
       return Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z) * 0.6);
     }
 
-    // استخراج امضای فشرده هویت (نسبت‌های هندسی سه‌بعدی + الگوی نور ۱۶×۱۶ + پروفایل رنگ)
     function extractFaceSignature(lm, box, srcCanvas) {
-      // الف) نسبت‌های هندسی سه‌بعدی مقاوم به زاویه سه‌رخ
       const iod = Math.max(0.015, dist3D(lm[33], lm[263]));
       const faceH = Math.max(0.02, dist3D(lm[10], lm[152]));
       const faceW = Math.max(0.02, dist3D(lm[234], lm[454]));
@@ -1119,7 +1147,6 @@
         jawW / faceW
       ]);
 
-      // ب) برش ناحیه چهره و مو/پیشانی روی بوم ۱۶×۱۶ برای امضای ظاهری
       const sw = srcCanvas.width;
       const sh = srcCanvas.height;
       const bw = Math.max(0.04, box.maxX - box.minX);
@@ -1132,10 +1159,9 @@
       sigCtx.drawImage(srcCanvas, sx, sy, Math.max(4, cropW), Math.max(4, cropH), 0, 0, 16, 16);
       const px = sigCtx.getImageData(0, 0, 16, 16).data;
 
-      // بردار نور نرمال‌شده (حذف اثر تغییر نور استودیو) + رنگ ۳ ناحیه (بالا/پیشانی-مو، وسط/گونه، پایین/چانه-یقه)
       const rawLuma = new Float32Array(256);
       let meanL = 0;
-      const zoneColor = new Float32Array(9); // ۳ ناحیه × RGB نرمال
+      const zoneColor = new Float32Array(9);
       const zoneCount = [0, 0, 0];
 
       for (let i = 0; i < 256; i++) {
@@ -1162,7 +1188,6 @@
         normSq += rawLuma[i] * rawLuma[i];
       }
       const norm = Math.sqrt(normSq) || 1;
-      // ذخیره فشرده در Int8Array (فقط ۲۵۶ بایت!)
       const lumaQ = new Int8Array(256);
       for (let i = 0; i < 256; i++) {
         lumaQ[i] = Math.max(-127, Math.min(127, Math.round((rawLuma[i] / norm) * 400)));
@@ -1180,8 +1205,6 @@
 
     function compareFaceSignatures(a, b) {
       if (!a || !b) return 0;
-
-      // ۱) شباهت کسینوسی الگوی نور چهره (بخش اصلی تشخیص هویت)
       let dot = 0, na = 0, nb = 0;
       for (let i = 0; i < 256; i++) {
         const va = a.lumaQ[i];
@@ -1193,12 +1216,10 @@
       const cos = (na > 0 && nb > 0) ? dot / Math.sqrt(na * nb) : 0;
       const lumaSim = Math.max(0, Math.min(1, (cos + 0.2) / 1.2));
 
-      // ۲) شباهت نسبت‌های هندسی سه‌بعدی
       let gDiff = 0;
       for (let i = 0; i < a.geom.length; i++) gDiff += Math.abs(a.geom[i] - b.geom[i]);
       const geomSim = Math.max(0, 1 - (gDiff / a.geom.length) * 3.8);
 
-      // ۳) شباهت رنگ پوست/مو/پوشش بالا
       let cDiff = 0;
       for (let i = 0; i < 9; i++) cDiff += Math.abs(a.zoneColor[i] - b.zoneColor[i]);
       const colorSim = Math.max(0, 1 - (cDiff / 9) * 5.2);
@@ -1207,7 +1228,7 @@
     }
 
     // =========================================================================
-    // ۴. آماده‌سازی ویدیو و مرحله ۱ (اسکن پایدار چهره + لب + بدن + کات + هویت)
+    // ۴. آماده‌سازی ویدیو و مرحله ۱ (اسکن پایدار)
     // =========================================================================
 
     function enableButtons() {
@@ -1239,7 +1260,7 @@
         isAlert: false,
         alertText: null,
         alertProgress: 0,
-        lieCount: 0
+        tally: []
       }, 0);
     }
 
@@ -1272,8 +1293,9 @@
         outCanvas.style.display = "block";
         downloadLink.style.display = "none";
         progressWrap.style.display = "none";
-        eventLog.innerHTML = '<div style="opacity:0.65;">ویدیو آماده اسکن چندوجهی با قفل سوژه و فیلتر کات است.</div>';
-        totalCountBadge.textContent = "صداقت کامل";
+        categorySummary.innerHTML = '<span class="cat-chip ok">وضعیت عادی</span>';
+        eventLog.innerHTML = '<div style="opacity:0.65;">ویدیو آماده اسکن رفتاری روی چهره غالب است.</div>';
+        totalCountBadge.textContent = "وضعیت عادی";
         totalCountBadge.style.color = "var(--ok)";
 
         srcVideo.currentTime = 0.05;
@@ -1328,7 +1350,6 @@
       setStatus("مرحله ۱ از ۲: اسکن پایدار (صدا + چهره + بدن + کات)...", "busy");
       eventLog.innerHTML = '<div style="opacity:0.65;">در حال استخراج داده‌های سوژه، کات‌ها و تنش صدا...</div>';
 
-      // تحلیل صوتی ناهمزمان (بدون هنگ حتی روی ویدیوهای چنددقیقه‌ای)
       const voicePitch = await extractVocalPitchTrackAsync(selectedFile);
       if (abortFlag) return false;
 
@@ -1340,7 +1361,7 @@
       let lastPosePts = null;
 
       srcVideo.muted = true;
-      srcVideo.playbackRate = 1.0; // سرعت طبیعی ۱x برای جلوگیری از افت فریم و هنگ بالای ۱ دقیقه
+      srcVideo.playbackRate = 1.0;
       await seekVideoTo(0);
 
       let lastSampleSec = -1;
@@ -1359,7 +1380,7 @@
             totalFrames
           };
           runMultimodalAnalysisEngine();
-          setProgress("مرحله ۱: اسکن و قفل سوژه کامل شد", 100, "scan");
+          setProgress("مرحله ۱: اسکن و قفل روی سوژه کامل شد", 100, "scan");
           resolve(true);
         }
 
@@ -1390,12 +1411,10 @@
 
             faceCtx.drawImage(srcVideo, 0, 0, faceCanvas.width, faceCanvas.height);
 
-            // ۱) تشخیص کات سخت صحنه
             const cutInfo = computeCutMetrics(prevCutLuma, prevCutHist);
             prevCutLuma = cutInfo.luma;
             prevCutHist = cutInfo.hist;
 
-            // ۲) تشخیص چهره (تا ۲ چهره برای تفکیک سوژه از مجری)
             faceTsMs += Math.max(25, Math.round(SCAN_INTERVAL_SEC * 1000));
             let faceRes = { faceLandmarks: [], faceBlendshapes: [], facialTransformationMatrixes: [] };
             try {
@@ -1486,7 +1505,6 @@
               });
             }
 
-            // ۳) اسکن بدن و شانه/دست (یک فریم در میان روی CPU سبک برای پایداری ویدیوهای طولانی)
             const runPoseThisFrame = poseLandmarker && (totalFrames % 2 === 1 || cutInfo.hardCut);
             if (runPoseThisFrame) {
               poseCtx.drawImage(faceCanvas, 0, 0, poseCanvas.width, poseCanvas.height);
@@ -1546,7 +1564,6 @@
               posePts: lastPosePts
             });
 
-            // رسم سبک پیش‌نمایش هر ۲ فریم یک‌بار تا پردازنده گرافیکی موبایل خنک و روان بماند
             if (totalFrames % 2 === 1) {
               const W = outCanvas.width;
               const H = outCanvas.height;
@@ -1554,7 +1571,7 @@
               const firstCand = candidates[0] || null;
               drawOverlay(
                 { box: firstCand?.box || null, faceCoords: firstCand?.faceCoords || null, posePts: lastPosePts },
-                { isAlert: false, alertText: null, alertProgress: 0, lieCount: 0 },
+                { isAlert: false, alertText: null, alertProgress: 0, tally: [] },
                 W,
                 H,
                 t
@@ -1577,7 +1594,7 @@
     }
 
     // =========================================================================
-    // ۵. قفل هویت روی سوژه اصلی + تشخیص جامپ‌کات + موتور تحلیل علمی چندوجهی
+    // ۵. قفل هویت + تشخیص جامپ‌کات + موتور تحلیل علمی و دسته‌بندی رفتاری
     // =========================================================================
 
     function computeMedianAndMad(values, floor = 0.035) {
@@ -1599,12 +1616,10 @@
       return best;
     }
 
-    // انتخاب خودکار پروتوتایپ‌های سوژه اصلی (فرد اول یا چهره غالب)
     function buildTargetPrototypes(frames, lockMode) {
       if (lockMode === "off") return null;
 
       if (lockMode === "first") {
-        // پیدا کردن اولین چهره پایدار (حداقل ۳ فریم نزدیک به هم تا فلش کوتاه ابتدا خطا ندهد)
         let seedProto = null;
         let confirmCount = 0;
         const protos = [];
@@ -1613,7 +1628,6 @@
           const cands = frames[i].candidates;
           if (!cands.length) continue;
 
-          // انتخاب بزرگ‌ترین چهره کادر به عنوان نامزد اولیه
           const primary = [...cands].sort(
             (a, b) => (b.box.maxX - b.box.minX) * (b.box.maxY - b.box.minY) - (a.box.maxX - a.box.minX) * (a.box.maxY - a.box.minY)
           )[0];
@@ -1641,9 +1655,9 @@
         return protos;
       }
 
-      // حالت dominant: خوشه‌بندی سریع چهره‌ها و انتخاب شخصی که بیشترین زمان حضور را در ویدیو دارد
-      const clusters = []; // [{ count, protos: [{ sig, yaw }] }]
-      const step = Math.max(1, Math.floor(frames.length / 220));
+      // حالت پیش‌فرض (dominant): انتخاب شخصی که بیشترین تعداد فریم در ویدیو دیده شده است
+      const clusters = [];
+      const step = Math.max(1, Math.floor(frames.length / 260));
 
       for (let i = 0; i < frames.length; i += step) {
         for (const c of frames[i].candidates) {
@@ -1661,7 +1675,7 @@
             if (bestCluster.protos.length < 5 && bestCluster.protos.every((p) => Math.abs(p.yaw - c.data.yaw) > 10)) {
               bestCluster.protos.push({ sig: c.sig, yaw: c.data.yaw });
             }
-          } else if (clusters.length < 8) {
+          } else if (clusters.length < 10) {
             clusters.push({ count: 1, protos: [{ sig: c.sig, yaw: c.data.yaw }] });
           }
         }
@@ -1672,7 +1686,6 @@
       return clusters[0].protos;
     }
 
-    // بررسی اینکه بدن تشخیص‌داده‌شده متعلق به همین سوژه است (نه مجری یا شخص کناری)
     function attachBodyToTarget(body, targetCand) {
       if (!body || !targetCand) return null;
       const box = targetCand.box;
@@ -1680,7 +1693,6 @@
       const bw = Math.max(0.05, box.maxX - box.minX);
       const bh = Math.max(0.05, box.maxY - box.minY);
 
-      // تطبیق افقی سر با مرکز شانه‌ها (یا بینی اسکلت با کادر صورت)
       if (Math.abs(body.shMidX - cx) > Math.max(body.shWidth * 0.65, bw * 1.4)) return null;
       if (body.poseNose && Math.hypot(body.poseNose.x - cx, body.poseNose.y - (box.minY + bh * 0.5)) > Math.max(bw, bh) * 0.9) {
         return null;
@@ -1730,12 +1742,10 @@
         return;
       }
 
-      // ۱) ساخت الگوی هویت سوژه اصلی
       const targetProtos = buildTargetPrototypes(frames, lockMode);
 
-      // ۲) فیلتر کردن فریم‌ها: فقط سوژه اصلی + تشخیص دقیق کات و جامپ‌کات
-      const targetFrames = []; // [{ t, face, body, box, isCutBoundary }]
-      const targetVisuals = []; // همگام با کل ویدیو (برای فرد غیر، خالی است)
+      const targetFrames = [];
+      const targetVisuals = [];
       const cutTimes = [];
       let ignoredFrames = 0;
 
@@ -1766,7 +1776,6 @@
             for (const cand of fr.candidates) {
               let score = maxSimToPrototypes(cand.sig, targetProtos);
 
-              // امتیاز پیوستگی مکانی فقط در حالتی که کات رخ نداده و چهره قبلاً قفل بوده
               if (!fr.hardCut && prevTargetBox && (fr.t - prevTargetTime <= 0.32)) {
                 const prevCx = (prevTargetBox.minX + prevTargetBox.maxX) / 2;
                 const prevCy = (prevTargetBox.minY + prevTargetBox.maxY) / 2;
@@ -1774,9 +1783,7 @@
                 const curCy = (cand.box.minY + cand.box.maxY) / 2;
                 const prevW = Math.max(0.05, prevTargetBox.maxX - prevTargetBox.minX);
                 const moveDist = Math.hypot(curCx - prevCx, curCy - prevCy);
-                if (moveDist < prevW * 0.24) {
-                  score += 0.085;
-                }
+                if (moveDist < prevW * 0.24) score += 0.085;
               }
 
               if (score > bestScore) {
@@ -1785,14 +1792,12 @@
               }
             }
 
-            // آستانه سخت‌گیرتر بلافاصله بعد از کات صحنه (برای رد فوری کلوزآپ مجری)
             const requiredThreshold = (fr.hardCut || consecutiveMatches === 0) ? 0.72 : 0.66;
 
             if (bestCand && bestScore >= requiredThreshold) {
               matchedCand = bestCand;
               consecutiveMatches++;
 
-              // یادگیری تدریجی زاویه سه‌رخِ همان سوژه (تا ۶ زاویه مختلف)
               if (
                 bestScore >= 0.79 &&
                 targetProtos.length < 6 &&
@@ -1810,12 +1815,11 @@
           }
         }
 
-        // تشخیص جامپ‌کات (ادیت/خلاصه‌سازی روی همان شخص بدون تغییر کامل پس‌زمینه)
         let isJumpCut = false;
         if (matchedCand && prevTargetBox && !fr.hardCut) {
           const dt = fr.t - prevTargetTime;
           if (dt > 0.45) {
-            isJumpCut = true; // بازگشت بعد از غیبت یا کات به فرد دیگر
+            isJumpCut = true;
           } else {
             const pCx = (prevTargetBox.minX + prevTargetBox.maxX) / 2;
             const pCy = (prevTargetBox.minY + prevTargetBox.maxY) / 2;
@@ -1838,9 +1842,7 @@
           }
         }
 
-        if (isJumpCut) {
-          cutTimes.push(fr.t);
-        }
+        if (isJumpCut) cutTimes.push(fr.t);
 
         const matchedBody = matchedCand ? attachBodyToTarget(fr.body, matchedCand) : null;
 
@@ -1862,7 +1864,6 @@
           prevTargetYaw = matchedCand.data.yaw;
           prevTargetTime = fr.t;
         } else {
-          // روی فریم مجری یا بدون سوژه، هیچ خط اسکنی رسم نشود
           targetVisuals.push({
             t: fr.t,
             box: null,
@@ -1873,7 +1874,6 @@
         }
       }
 
-      // حذف کات‌های خیلی نزدیک به هم (ادغام کات‌های زیر ۰.۴ ثانیه)
       cutTimes.sort((a, b) => a - b);
       const mergedCuts = [];
       for (const ct of cutTimes) {
@@ -1913,7 +1913,7 @@
       const cues = [];
 
       // -----------------------------------------------------------------------
-      // ۳) کانال ۱: تحلیل علمی چهره، چشم و لب (فقط روی سوژه اصلی + ریست در کات‌ها)
+      // کانال ۱: تحلیل چهره، چشم و لب (بدون کلمه دروغ، با دسته‌بندی علمی دقیق)
       // -----------------------------------------------------------------------
       const facePitchBase = computeMedianAndMad(targetFrames.map((f) => f.face.pitch), 5.0);
       const fBase = {
@@ -1925,16 +1925,14 @@
         gaze: computeMedianAndMad(targetFrames.map((f) => Math.max(f.face.gazeHoriz, f.face.gazeUp)), 0.08)
       };
 
-      // استخراج پلک‌ها و Eye Blocking (جداسازی کامل بین کات‌ها)
       const blinks = [];
       let inBlink = false;
       let blinkStart = 0;
 
       for (let i = 0; i < targetFrames.length; i++) {
         const tf = targetFrames[i];
-        if (tf.isCutBoundary) {
-          inBlink = false; // هرگز پلک را از روی کات وصل نکن
-        }
+        if (tf.isCutBoundary) inBlink = false;
+
         const fc = tf.face;
         const readingNotes = isSpeechMode && (fc.pitch - facePitchBase.med > 12 || fc.gazeDown > 0.58);
 
@@ -1952,8 +1950,9 @@
                 t: blinkStart + dur / 2,
                 modality: "face",
                 channel: "eyeblock",
+                category: "واکنش تدافعی",
                 weight: dur > 0.52 ? 1.45 : 1.08,
-                label: "بستن طولانی پلک (Eye Block) • واکنش تدافعی یا دروغ",
+                label: "بستن طولانی پلک • واکنش تدافعی",
                 code: `Eye Block ${toPersianDigits(dur.toFixed(1))}s`
               });
             }
@@ -1961,7 +1960,6 @@
         }
       }
 
-      // محاسبه زمان واقعی حضور سوژه برای خط پایه دقیق پلک
       let activeSeconds = 0;
       for (let i = 1; i < targetFrames.length; i++) {
         const dt = targetFrames[i].t - targetFrames[i - 1].t;
@@ -1969,7 +1967,6 @@
       }
       const baselineBpm = Math.max(8, Math.round(blinks.length / Math.max(0.2, activeSeconds / 60)));
 
-      // رگبار جبرانی پلک و جهش پلک (هرگز از روی کات محاسبه نمی‌شود)
       for (let i = 0; i < blinks.length; i++) {
         const b = blinks[i];
         const prevGap = (i > 0 && !hasCutBetween(blinks[i - 1].endT, b.startT))
@@ -1986,8 +1983,9 @@
             t: b.startT + 0.8,
             modality: "face",
             channel: "blink_rebound",
+            category: "فشار ذهنی",
             weight: 1.55,
-            label: "توقف و رگبار جبرانی پلک • بار ذهنی بالا یا دروغ",
+            label: "توقف و رگبار جبرانی پلک • فشار ذهنی بالا",
             code: "Leal-Vrij Rebound"
           });
           i += burstCount - 1;
@@ -2005,19 +2003,17 @@
             t: b.startT + 1.2,
             modality: "face",
             channel: "blink_spike",
+            category: "استرس",
             weight: 1.15,
-            label: "جهش ناگهانی پلک نسبت به خط پایه • استرس یا دروغ",
+            label: "جهش ناگهانی پلک نسبت به خط پایه • احتمال استرس",
             code: `Blink ${toPersianDigits(Math.round(localBpm))}/m`
           });
           i += winCount - 1;
         }
       }
 
-      // ریزحالات FACS + ریست کامل در مرز کات
       const runStart = { au1_4: 0, lip: 0, au20: 0, contempt: 0, fakeSmile: 0, gaze: 0 };
-      const resetFaceRuns = () => {
-        for (const k in runStart) runStart[k] = 0;
-      };
+      const resetFaceRuns = () => { for (const k in runStart) runStart[k] = 0; };
       const checkSustained = (key, cond, t, minDur, onFire) => {
         if (cond) {
           if (!runStart[key]) runStart[key] = t;
@@ -2057,8 +2053,9 @@
             t: st + 0.1,
             modality: "face",
             channel: "au1_4",
+            category: "تنش درونی",
             weight: zAu14 > 3.3 ? 1.55 : 1.15,
-            label: "انقباض غیرارادی ابرو (AU1+4) • تنش درونی یا دروغ",
+            label: "انقباض غیرارادی ابرو • تنش درونی",
             code: "FACS AU1+4"
           });
         });
@@ -2069,8 +2066,9 @@
             t: st + 0.15,
             modality: "face",
             channel: "lip_press",
+            category: "پنهان‌کاری",
             weight: zLip > 3.1 ? 1.45 : 1.12,
-            label: "فشردن و محو کردن لب‌ها (AU24) • احتمال پنهان‌کاری",
+            label: "فشردن و محو کردن لب‌ها • احتمال پنهان‌کاری",
             code: "FACS AU24/28"
           });
         });
@@ -2084,8 +2082,9 @@
             t: st + 0.1,
             modality: "face",
             channel: "contempt",
+            category: "تناقض رفتاری",
             weight: Math.max(zContempt, zSneer) > 3.3 ? 1.5 : 1.15,
-            label: "ریزحالت پوزخند / تحقیر (AU14) • تناقض با گفتار",
+            label: "پوزخند یا ریزحالت تحقیر • تناقض رفتاری",
             code: "FACS AU14/9"
           });
         });
@@ -2096,8 +2095,9 @@
             t: st + 0.1,
             modality: "face",
             channel: "au20",
+            category: "استرس",
             weight: zAu20 > 3.3 ? 1.4 : 1.05,
-            label: "کشیدگی افقی لب (AU20) • استرس لحظه‌ای یا دروغ",
+            label: "کشیدگی افقی لب • استرس لحظه‌ای",
             code: "FACS AU20"
           });
         });
@@ -2108,8 +2108,9 @@
             t: st + 0.18,
             modality: "face",
             channel: "mask_smile",
+            category: "نقاب هیجانی",
             weight: isSpeechMode ? 0.90 : 1.08,
-            label: "لبخند مصنوعی بدون درگیری چشم • نقاب هیجانی احتمالی",
+            label: "لبخند مصنوعی بدون درگیری چشم • نقاب هیجانی",
             code: "Non-Duchenne"
           });
         });
@@ -2125,8 +2126,9 @@
                 t,
                 modality: "face",
                 channel: "head_micro",
+                category: "تناقض رفتاری",
                 weight: 1.18,
-                label: "میکرو-تکذیب سر • ناهماهنگی احتمالی با کلام",
+                label: "میکرو-تکذیب سر • ناهماهنگی با کلام",
                 code: "Micro Head-Shake"
               });
               yawDirChanges = [];
@@ -2143,8 +2145,9 @@
               t: st + 0.2,
               modality: "face",
               channel: "gaze",
+              category: "تردید",
               weight: 1.15,
-              label: "فرار ناگهانی نگاه • احتمال تردید یا دروغ",
+              label: "فرار ناگهانی نگاه • احتمال تردید",
               code: "Gaze Aversion"
             });
           });
@@ -2152,7 +2155,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // ۴) کانال ۲: تحلیل بالاتنه، شانه و دست (فقط روی سوژه اصلی + ریست در کات‌ها)
+      // کانال ۲: تحلیل بالاتنه، شانه و دست
       // -----------------------------------------------------------------------
       const bodyFrames = targetFrames.filter((f) => f.body);
       if (bodyFrames.length >= 8) {
@@ -2224,8 +2227,9 @@
               t: st + 0.12,
               modality: "body",
               channel: "one_shrug",
+              category: "تردید",
               weight: zShrug > 3.3 ? 1.55 : 1.28,
-              label: "شانه بالا انداختن یک‌طرفه • احتمال تردید یا دروغ",
+              label: "شانه بالا انداختن یک‌طرفه • احتمال تردید",
               code: "One-Sided Shrug"
             });
           });
@@ -2240,8 +2244,9 @@
                 t: st + 0.18,
                 modality: "body",
                 channel: "turtle_neck",
+                category: "واکنش تدافعی",
                 weight: 1.32,
-                label: "جمع کردن گردن و شانه‌ها (Turtle) • واکنش تدافعی",
+                label: "جمع کردن گردن و شانه‌ها • واکنش تدافعی",
                 code: "Turtle Hunch"
               });
             });
@@ -2252,8 +2257,9 @@
               t: st + 0.25,
               modality: "body",
               channel: "face_touch",
+              category: "پنهان‌کاری",
               weight: 1.48,
-              label: "لمس صورت یا دهان (Self-Adapter) • استرس یا پنهان‌کاری",
+              label: "لمس صورت یا دهان • احتمال پنهان‌کاری",
               code: "Face/Mouth Touch"
             });
           });
@@ -2263,8 +2269,9 @@
               t: st + 0.25,
               modality: "body",
               channel: "neck_touch",
+              category: "استرس",
               weight: 1.45,
-              label: "لمس گودی گردن (Pacifier) • واکنش تسکین استرس",
+              label: "لمس گودی گردن • واکنش تسکین استرس",
               code: "Neck Pacifier"
             });
           });
@@ -2275,8 +2282,9 @@
               t,
               modality: "body",
               channel: "withdrawal",
+              category: "واکنش تدافعی",
               weight: 1.05,
-              label: "عقب‌نشینی ناگهانی بالاتنه • فاصله‌گیری تدافعی",
+              label: "عقب‌نشینی ناگهانی بالاتنه • واکنش تدافعی",
               code: "Torso Pull-Back"
             });
           }
@@ -2294,8 +2302,9 @@
                 t: st + 0.35,
                 modality: "body",
                 channel: "body_freeze",
+                category: "فشار ذهنی",
                 weight: 0.98,
-                label: "انجماد ناگهانی حرکات بدن • افزایش بار ذهنی یا دروغ",
+                label: "انجماد ناگهانی حرکات بدن • فشار ذهنی بالا",
                 code: "Cognitive Freeze"
               });
             });
@@ -2304,7 +2313,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // ۵) کانال ۳: تنش صوتی حنجره (فقط در لحظاتی که سوژه اصلی در کادر است)
+      // کانال ۳: تنش صوتی حنجره
       // -----------------------------------------------------------------------
       const isTargetVisibleAt = (t) => {
         let lo = 0, hi = targetVisuals.length - 1;
@@ -2323,9 +2332,8 @@
 
         for (let i = 0; i < targetVoiced.length; i++) {
           const vp = targetVoiced[i];
-          if (i > 0 && hasCutBetween(targetVoiced[i - 1].t, vp.t)) {
-            pitchRunStart = 0;
-          }
+          if (i > 0 && hasCutBetween(targetVoiced[i - 1].t, vp.t)) pitchRunStart = 0;
+
           const zF0 = zOf(vp.f0, f0Base);
           if (zF0 > 2.35 && vp.f0 > f0Base.med * 1.16) {
             if (!pitchRunStart) pitchRunStart = vp.t;
@@ -2334,8 +2342,9 @@
                 t: pitchRunStart + 0.15,
                 modality: "voice",
                 channel: "vocal_pitch",
+                category: "استرس",
                 weight: isSpeechMode ? 0.92 : 1.15,
-                label: "جهش ناگهانی زیر و بمی صدا • تنش حنجره یا دروغ",
+                label: "جهش زیر و بمی صدا • تنش صوتی و استرس",
                 code: "Vocal F0 Spike"
               });
               pitchRunStart = 0;
@@ -2347,7 +2356,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // ۶) حذف نشانه‌های داخل پنجره محافظ کات + خوشه‌بندی چندوجهی بدون عبور از کات
+      // خوشه‌بندی چندوجهی بدون عبور از کات
       // -----------------------------------------------------------------------
       const cleanCues = cues.filter((c) => !isInsideCutGuard(c.t));
       cleanCues.sort((a, b) => a.t - b.t);
@@ -2368,7 +2377,6 @@
         const seenModalities = new Set([anchor.modality]);
 
         for (let j = i + 1; j < cleanCues.length && cleanCues[j].t - anchor.t <= 2.3; j++) {
-          // هرگز دو نشانه از دو طرف یک کات را با هم خوشه‌بندی نکن
           if (hasCutBetween(anchor.t, cleanCues[j].t)) break;
           if (!seenChannels.has(cleanCues[j].channel)) {
             seenChannels.add(cleanCues[j].channel);
@@ -2386,12 +2394,11 @@
 
         if (totalWeight >= triggerThreshold) {
           const triggerT = Math.min(anchor.t + 0.15, rawScan.duration - 0.5);
-          const count = alerts.length + 1;
           alerts.push({
             startT: triggerT,
             endT: triggerT + ALERT_DURATION_SEC,
             text: primary.label,
-            count,
+            category: primary.category,
             clusterSize: windowCues.length,
             modalities: [...seenModalities],
             codes: windowCues.map((c) => c.code)
@@ -2417,19 +2424,33 @@
       statCuts.textContent = `${toPersianDigits(cutCount)} مورد`;
       const ignoredSec = Math.round(ignoredFrames * SCAN_INTERVAL_SEC);
       statIgnored.textContent = ignoredFrames > 0 ? `${toPersianDigits(ignoredSec)} ثانیه` : "۰ ثانیه";
-      statClusters.textContent = alertCount ? getCounterLabel(alertCount) : "صداقت کامل";
+      statClusters.textContent = alertCount ? `${toPersianDigits(alertCount)} مورد` : "عادی";
       statClusters.style.color = alertCount ? "var(--accent)" : "var(--ok)";
     }
 
     function renderLogList(alerts) {
+      const tally = buildCategoryTally(alerts);
+
       if (!alerts.length) {
-        totalCountBadge.textContent = "صداقت کامل";
+        totalCountBadge.textContent = "وضعیت عادی";
         totalCountBadge.style.color = "var(--ok)";
-        eventLog.innerHTML = '<div style="opacity:0.65;">خوشه ناهنجاری روی سوژه اصلی بالاتر از خط پایه ثبت نشد (صداقت کامل).</div>';
+        categorySummary.innerHTML = '<span class="cat-chip ok">وضعیت عادی</span>';
+        eventLog.innerHTML = '<div style="opacity:0.65;">خوشه ناهنجاری رفتاری بالاتر از خط پایه ثبت نشد.</div>';
         return;
       }
-      totalCountBadge.textContent = getCounterLabel(alerts.length);
+
+      totalCountBadge.textContent = `${toPersianDigits(alerts.length)} نشانه ثبت‌شده`;
       totalCountBadge.style.color = "var(--accent)";
+
+      // نمایش لیست تجمیعی دسته‌بندی‌شده (مثلاً: ۲ پنهان‌کاری، ۱ استرس، ۱ واکنش تدافعی)
+      categorySummary.innerHTML = "";
+      for (const item of tally) {
+        const span = document.createElement("span");
+        span.className = "cat-chip";
+        span.textContent = `${toPersianDigits(item.count)} ${item.category}`;
+        categorySummary.appendChild(span);
+      }
+
       eventLog.innerHTML = "";
       const modMap = { face: "چهره/لب", body: "بدن/دست", voice: "تنش صدا" };
       for (const a of alerts) {
@@ -2441,7 +2462,7 @@
           : `نشانه شدید (${modText})`;
         div.innerHTML = `
           <div class="log-top">
-            <span><strong>${getCounterLabel(a.count)}:</strong> ${a.text}</span>
+            <span><strong>${a.category}:</strong> ${a.text}</span>
             <span>${formatTime(a.startT)}</span>
           </div>
           <div class="log-meta">${clusterTag} • ${a.codes.join(" + ")}</div>
@@ -2451,25 +2472,32 @@
     }
 
     // =========================================================================
-    // ۶. گرافیک اسکن سوژه اصلی + نوار وضعیت پایین (روی فرد غیر، اسکن خاموش است)
+    // ۶. گرافیک HUD پایین ویدیو (وضعیت عادی -> ۳ ثانیه توضیح قرمز -> شمارش تجمیعی)
     // =========================================================================
 
     function getHudStateAtTime(t, alerts) {
-      let lieCount = 0;
       let active = null;
+      const tallyMap = new Map();
+
       for (const a of alerts) {
         if (t >= a.startT) {
-          lieCount = a.count;
+          tallyMap.set(a.category, (tallyMap.get(a.category) || 0) + 1);
           if (t <= a.endT) active = a;
         } else {
           break;
         }
       }
+
+      const tally = [];
+      for (const [category, count] of tallyMap.entries()) {
+        tally.push({ category, count });
+      }
+
       if (active) {
         const progress = Math.max(0, Math.min(1, (active.endT - t) / (active.endT - active.startT)));
-        return { isAlert: true, alertText: active.text, alertProgress: progress, lieCount };
+        return { isAlert: true, alertText: active.text, alertProgress: progress, tally };
       }
-      return { isAlert: false, alertText: null, alertProgress: 0, lieCount };
+      return { isAlert: false, alertText: null, alertProgress: 0, tally };
     }
 
     function getVisualAtTime(t, visuals) {
@@ -2485,14 +2513,12 @@
       const prev = visuals[lo];
       const next = visuals[lo + 1];
 
-      // اگر این فریم متعلق به فرد غیر (مجری) است، فوراً خالی برگردان تا کادر روی مجری نماند
       if (!prev.box) return { box: null, faceCoords: null, posePts: null };
 
       let box = prev.box;
       if (next && next.box && next.t - prev.t <= 0.25) {
         const pCx = (prev.box.minX + prev.box.maxX) / 2;
         const nCx = (next.box.minX + next.box.maxX) / 2;
-        // فقط اگر پرش کات نباشد درون‌یابی نرم انجام بده
         if (Math.abs(nCx - pCx) < (prev.box.maxX - prev.box.minX) * 0.3) {
           const alpha = Math.max(0, Math.min(1, (t - prev.t) / Math.max(0.001, next.t - prev.t)));
           box = {
@@ -2530,15 +2556,57 @@
       ctx.fillText(text, x, y);
     }
 
+    // چیدمان خودکار چیپ‌های شمارنده (۱ پنهان‌کاری | ۲ استرس | ...) در ۱ یا ۲ ردیف تمیز
+    function layoutTallyChips(tally, maxInnerW, unit) {
+      let fontSize = Math.max(12, Math.round(16.5 * unit));
+      const chipGap = Math.round(7 * unit);
+      let rows = [];
+      let chipH = Math.round(30 * unit);
+
+      for (let attempt = 0; attempt < 6; attempt++) {
+        ctx.font = `700 ${fontSize}px Vazirmatn, Tahoma, sans-serif`;
+        const padX = Math.round(11 * unit);
+        chipH = Math.max(24, Math.round(fontSize * 1.72));
+        rows = [[]];
+        let curW = 0;
+
+        for (const item of tally) {
+          const text = `${toPersianDigits(item.count)} ${item.category}`;
+          const w = Math.min(maxInnerW, Math.ceil(ctx.measureText(text).width + padX * 2));
+          const needed = curW === 0 ? w : curW + chipGap + w;
+
+          if (needed > maxInnerW && rows[rows.length - 1].length > 0) {
+            rows.push([{ text, w }]);
+            curW = w;
+          } else {
+            rows[rows.length - 1].push({ text, w });
+            curW = needed;
+          }
+        }
+
+        if (rows.length <= 2 || fontSize <= 11) break;
+        fontSize -= 1;
+      }
+
+      let maxRowW = 0;
+      const rowWidths = rows.map((r) => {
+        const rw = r.reduce((s, c) => s + c.w, 0) + chipGap * Math.max(0, r.length - 1);
+        if (rw > maxRowW) maxRowW = rw;
+        return rw;
+      });
+
+      return { rows, rowWidths, maxRowW, fontSize, chipH, chipGap };
+    }
+
     function drawBottomHud(W, H, state, timeSec) {
       const unit = Math.min(W, H) / 720;
       const disclaimer = disclaimerInput.value.trim();
       const disclaimerH = disclaimer ? Math.max(28, Math.round(H * 0.048)) : 0;
-      const statusH = Math.max(42, Math.round(H * 0.068));
       const marginX = Math.round(14 * unit);
       const gapY = Math.round(8 * unit);
       const pulse = 0.6 + 0.4 * Math.sin(timeSec * 9);
 
+      // ۱) جمله ثابت سلب مسئولیت (پایین‌ترین خط)
       if (disclaimer) {
         ctx.save();
         ctx.fillStyle = "rgba(12, 14, 18, 0.88)";
@@ -2552,77 +2620,145 @@
       }
 
       ctx.save();
-      const boxY = H - disclaimerH - statusH - gapY;
-      let boxW, boxX, displayText, bgColor, borderColor, dotColor, textColor;
 
+      // ۲-الف) حالت هشدار قرمز ۳ ثانیه‌ای با توضیح دقیق رفتار
       if (state.isAlert && state.alertText) {
-        displayText = state.alertText;
-        boxW = Math.min(W - marginX * 2, Math.round(640 * unit));
-        boxX = (W - boxW) / 2;
-        bgColor = "rgba(153, 27, 27, 0.94)";
-        borderColor = "rgba(252, 165, 165, 0.9)";
-        dotColor = `rgba(255, 255, 255, ${pulse})`;
-        textColor = "#ffffff";
-      } else if (state.lieCount === 0) {
-        displayText = "صداقت کامل";
-        boxW = Math.min(W - marginX * 2, Math.round(250 * unit));
-        boxX = (W - boxW) / 2;
-        bgColor = "rgba(18, 22, 28, 0.88)";
-        borderColor = "rgba(46, 204, 113, 0.65)";
-        dotColor = "#2ecc71";
-        textColor = "#ecfdf5";
-      } else {
-        displayText = getCounterLabel(state.lieCount);
-        boxW = Math.min(W - marginX * 2, Math.round(250 * unit));
-        boxX = (W - boxW) / 2;
-        bgColor = "rgba(28, 16, 18, 0.90)";
-        borderColor = "rgba(239, 68, 68, 0.85)";
-        dotColor = "#ef4444";
-        textColor = "#fee2e2";
-      }
+        const statusH = Math.max(42, Math.round(H * 0.068));
+        const boxY = H - disclaimerH - statusH - gapY;
+        const boxW = Math.min(W - marginX * 2, Math.round(640 * unit));
+        const boxX = (W - boxW) / 2;
+        const radius = Math.round(12 * unit);
 
-      const radius = Math.round(12 * unit);
-      drawRoundedRect(boxX, boxY, boxW, statusH, radius);
-      ctx.fillStyle = bgColor;
-      ctx.fill();
-      ctx.strokeStyle = borderColor;
-      ctx.lineWidth = Math.max(1.5, 2 * unit);
-      ctx.stroke();
+        drawRoundedRect(boxX, boxY, boxW, statusH, radius);
+        ctx.fillStyle = "rgba(153, 27, 27, 0.94)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(252, 165, 165, 0.9)";
+        ctx.lineWidth = Math.max(1.5, 2 * unit);
+        ctx.stroke();
 
-      if (state.isAlert && state.alertProgress > 0) {
-        const barPad = Math.round(10 * unit);
-        const barMaxW = boxW - barPad * 2;
-        const barW = Math.max(0, barMaxW * state.alertProgress);
-        const barH = Math.max(2.5, 3.5 * unit);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
-        ctx.fillRect(boxX + barPad, boxY + statusH - barH - 2, barMaxW, barH);
+        // نوار تایمر ۳ ثانیه‌ای
+        if (state.alertProgress > 0) {
+          const barPad = Math.round(10 * unit);
+          const barMaxW = boxW - barPad * 2;
+          const barW = Math.max(0, barMaxW * state.alertProgress);
+          const barH = Math.max(2.5, 3.5 * unit);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+          ctx.fillRect(boxX + barPad, boxY + statusH - barH - 2, barMaxW, barH);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(boxX + barPad + (barMaxW - barW), boxY + statusH - barH - 2, barW, barH);
+        }
+
+        const baseFont = Math.max(14, Math.round(19.5 * unit));
+        ctx.font = `700 ${baseFont}px Vazirmatn, Tahoma, sans-serif`;
+        const measuredW = Math.min(ctx.measureText(state.alertText).width, boxW - 44 * unit);
+        const dotR = Math.max(4, 5.5 * unit);
+        const dotGap = 10 * unit;
+        const totalContentW = measuredW + dotR * 2 + dotGap;
+        const rightStart = boxX + (boxW + totalContentW) / 2;
+
+        ctx.beginPath();
+        ctx.arc(rightStart - dotR, boxY + statusH / 2, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
+        ctx.fill();
+
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(boxX + barPad + (barMaxW - barW), boxY + statusH - barH - 2, barW, barH);
+        drawFittedText(
+          state.alertText,
+          rightStart - dotR * 2 - dotGap,
+          boxY + statusH / 2,
+          boxW - 44 * unit,
+          baseFont,
+          "700",
+          "right"
+        );
+      } else if (!state.tally || state.tally.length === 0) {
+        // ۲-ب) حالت اولیه: وضعیت عادی
+        const statusH = Math.max(40, Math.round(H * 0.064));
+        const boxY = H - disclaimerH - statusH - gapY;
+        const boxW = Math.min(W - marginX * 2, Math.round(230 * unit));
+        const boxX = (W - boxW) / 2;
+        const radius = Math.round(12 * unit);
+        const displayText = "وضعیت عادی";
+
+        drawRoundedRect(boxX, boxY, boxW, statusH, radius);
+        ctx.fillStyle = "rgba(18, 22, 28, 0.88)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(46, 204, 113, 0.65)";
+        ctx.lineWidth = Math.max(1.5, 2 * unit);
+        ctx.stroke();
+
+        const baseFont = Math.max(14, Math.round(19 * unit));
+        ctx.font = `700 ${baseFont}px Vazirmatn, Tahoma, sans-serif`;
+        const measuredW = Math.min(ctx.measureText(displayText).width, boxW - 40 * unit);
+        const dotR = Math.max(4, 5.5 * unit);
+        const dotGap = 10 * unit;
+        const totalContentW = measuredW + dotR * 2 + dotGap;
+        const rightStart = boxX + (boxW + totalContentW) / 2;
+
+        ctx.beginPath();
+        ctx.arc(rightStart - dotR, boxY + statusH / 2, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = "#2ecc71";
+        ctx.fill();
+
+        ctx.fillStyle = "#ecfdf5";
+        drawFittedText(
+          displayText,
+          rightStart - dotR * 2 - dotGap,
+          boxY + statusH / 2,
+          boxW - 40 * unit,
+          baseFont,
+          "700",
+          "right"
+        );
+      } else {
+        // ۲-پ) لیست تجمیعی دسته‌بندی‌شده (مثلاً: ۲ پنهان‌کاری | ۱ استرس | ۱ واکنش تدافعی)
+        const padXOuter = Math.round(10 * unit);
+        const padYOuter = Math.round(7 * unit);
+        const rowGap = Math.round(6 * unit);
+        const maxInnerW = W - marginX * 2 - padXOuter * 2;
+        const layout = layoutTallyChips(state.tally, maxInnerW, unit);
+
+        const boxW = Math.min(W - marginX * 2, layout.maxRowW + padXOuter * 2);
+        const boxH = layout.rows.length * layout.chipH + (layout.rows.length - 1) * rowGap + padYOuter * 2;
+        const boxX = (W - boxW) / 2;
+        const boxY = H - disclaimerH - boxH - gapY;
+        const radius = Math.round(12 * unit);
+
+        drawRoundedRect(boxX, boxY, boxW, boxH, radius);
+        ctx.fillStyle = "rgba(22, 15, 18, 0.90)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.72)";
+        ctx.lineWidth = Math.max(1.4, 1.8 * unit);
+        ctx.stroke();
+
+        ctx.font = `700 ${layout.fontSize}px Vazirmatn, Tahoma, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.direction = "rtl";
+
+        for (let r = 0; r < layout.rows.length; r++) {
+          const row = layout.rows[r];
+          const rw = layout.rowWidths[r];
+          const ry = boxY + padYOuter + r * (layout.chipH + rowGap);
+          // چیدمان راست‌به‌چپ فارسی: اولین مورد در سمت راست
+          let cursorRight = W / 2 + rw / 2;
+
+          for (const chip of row) {
+            const cx = cursorRight - chip.w;
+            drawRoundedRect(cx, ry, chip.w, layout.chipH, Math.round(8 * unit));
+            ctx.fillStyle = "rgba(153, 27, 27, 0.45)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(248, 113, 113, 0.55)";
+            ctx.lineWidth = Math.max(1, 1.2 * unit);
+            ctx.stroke();
+
+            ctx.fillStyle = "#fff1f2";
+            ctx.fillText(`\u200F${chip.text}\u200F`, cx + chip.w / 2, ry + layout.chipH / 2);
+            cursorRight -= (chip.w + layout.chipGap);
+          }
+        }
       }
 
-      const baseFont = Math.max(14, Math.round(20 * unit));
-      ctx.font = `700 ${baseFont}px Vazirmatn, Tahoma, sans-serif`;
-      const measuredW = Math.min(ctx.measureText(displayText).width, boxW - 44 * unit);
-      const dotR = Math.max(4, 5.5 * unit);
-      const dotGap = 10 * unit;
-      const totalContentW = measuredW + dotR * 2 + dotGap;
-      const rightStart = boxX + (boxW + totalContentW) / 2;
-
-      ctx.beginPath();
-      ctx.arc(rightStart - dotR, boxY + statusH / 2, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = dotColor;
-      ctx.fill();
-
-      ctx.fillStyle = textColor;
-      drawFittedText(
-        displayText,
-        rightStart - dotR * 2 - dotGap,
-        boxY + statusH / 2,
-        boxW - 44 * unit,
-        baseFont,
-        "700",
-        "right"
-      );
       ctx.restore();
     }
 
@@ -2722,7 +2858,7 @@
     }
 
     // =========================================================================
-    // ۷. مرحله ۲: ضبط و خروجی پایدار و سینک (بهینه برای ویدیوهای طولانی)
+    // ۷. مرحله ۲: ضبط و خروجی پایدار و سینک
     // =========================================================================
 
     function pickFastMobileCodec() {
@@ -2814,7 +2950,7 @@
           const finalMime = mediaRecorder.mimeType || mimeType || "video/webm";
           const ext = finalMime.includes("mp4") ? "mp4" : "webm";
           const blob = new Blob(recordedChunks, { type: finalMime });
-          recordedChunks = []; // آزادسازی فوری حافظه
+          recordedChunks = [];
           if (outputUrl) URL.revokeObjectURL(outputUrl);
           outputUrl = URL.createObjectURL(blob);
 
@@ -2826,7 +2962,6 @@
           setStatus("ویدیو با موفقیت ذخیره شد", "ready");
           setProgress("ذخیره کامل شد", 100, "ok");
         };
-        // چانک ۱ ثانیه‌ای برای فشار کمتر روی حافظه و انکودر اندروید در ویدیوهای طولانی
         mediaRecorder.start(1000);
       }
 
