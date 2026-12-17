@@ -164,6 +164,22 @@
     .progress-fill.scan { background: var(--warn); }
     .progress-fill.ok { background: var(--ok); }
 
+    .download-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .download-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
     .controls-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -267,7 +283,8 @@
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn.upload { background: #2a3040; border-style: dashed; grid-column: 1 / -1; }
-    .btn.download { background: #1e7e4f; border-color: #1e7e4f; color: #fff; grid-column: 1 / -1; }
+    .btn.download { background: #1e7e4f; border-color: #22995f; color: #fff; width: 100%; }
+    .btn.share { background: #1f3a5f; border-color: #2b548a; color: #e2e8f0; width: 100%; }
 
     .log-header {
       display: flex;
@@ -394,6 +411,13 @@
           <div id="progressFill" class="progress-fill"></div>
         </div>
       </div>
+
+      <!-- پنل همیشه قابل مشاهده دانلود دستی و اشتراک‌گذاری مستقیم زیر ویدیو -->
+      <div id="downloadPanel" class="download-panel">
+        <button id="btnManualDownload" class="btn download" type="button" disabled>دانلود دستی ویدیوی خروجی</button>
+        <button id="btnShareVideo" class="btn share" type="button" style="display:none;">ذخیره / ارسال از طریق منوی گوشی (Share)</button>
+        <div id="downloadHint" class="download-hint">پس از پایان مرحله ۲ (ساخت خروجی)، این دکمه برای دانلود دستی فعال می‌شود.</div>
+      </div>
     </div>
 
     <div class="card" style="display:flex; flex-direction:column; gap:12px;">
@@ -449,6 +473,7 @@
         <label><input id="showFaceScan" type="checkbox" checked /> اسکن چهره، چشم و لب</label>
         <label><input id="showBodyScan" type="checkbox" checked /> اسکن بدن، شانه و دست (فقط تک‌نفره)</label>
         <label><input id="showRedBorder" type="checkbox" checked /> حاشیه قرمز هشدار</label>
+        <label><input id="autoDownload" type="checkbox" checked /> تلاش برای دانلود خودکار در پایان</label>
         <label><input id="enableTouchCue" type="checkbox" /> تماس دست با صورت/گردن (نمای باز)</label>
       </div>
 
@@ -463,7 +488,6 @@
         <button id="btnPreview" class="btn" disabled>اسکن و پیش‌نمایش</button>
         <button id="btnRecord" class="btn primary" disabled>تحلیل و ذخیره ویدیو</button>
         <button id="btnStop" class="btn" style="display:none; grid-column:1/-1;">توقف</button>
-        <a id="downloadLink" class="btn download" style="display:none;" download="body-face-scan.mp4">دانلود مجدد ویدیوی خروجی</a>
       </div>
     </div>
 
@@ -540,6 +564,7 @@
     const showFaceScanEl = document.getElementById("showFaceScan");
     const showBodyScanEl = document.getElementById("showBodyScan");
     const showRedBorderEl = document.getElementById("showRedBorder");
+    const autoDownloadEl = document.getElementById("autoDownload");
     const enableTouchCueEl = document.getElementById("enableTouchCue");
 
     const baselineCard = document.getElementById("baselineCard");
@@ -551,7 +576,10 @@
     const btnPreview = document.getElementById("btnPreview");
     const btnRecord = document.getElementById("btnRecord");
     const btnStop = document.getElementById("btnStop");
-    const downloadLink = document.getElementById("downloadLink");
+    const downloadPanel = document.getElementById("downloadPanel");
+    const btnManualDownload = document.getElementById("btnManualDownload");
+    const btnShareVideo = document.getElementById("btnShareVideo");
+    const downloadHint = document.getElementById("downloadHint");
     const progressWrap = document.getElementById("progressWrap");
     const phaseLabel = document.getElementById("phaseLabel");
     const phasePercent = document.getElementById("phasePercent");
@@ -582,9 +610,9 @@
     const STALL_TIMEOUT_MS = 25000;
     const ALERT_DURATION_SEC = 3.0;
     const COOLDOWN_AFTER_ALERT_SEC = 3.0;
-    const CUT_GUARD_AFTER_SEC = 1.20;   // محافظ طولانی‌تر بعد از کات بین مجری و کارشناس
-    const CUT_GUARD_BEFORE_SEC = 0.35;  // محافظ قبل از کات
-    const SCAN_INTERVAL_SEC = 0.075;    // ~۱۳.۳ فریم بر ثانیه (دقیق و پایدار برای ویدیوهای طولانی)
+    const CUT_GUARD_AFTER_SEC = 1.20;
+    const CUT_GUARD_BEFORE_SEC = 0.35;
+    const SCAN_INTERVAL_SEC = 0.075;
 
     const FACE_CONTOURS = {
       lBrow: [70, 63, 105, 66, 107],
@@ -615,6 +643,9 @@
     let vfcId = null;
     let videoUrl = null;
     let outputUrl = null;
+    let lastOutputBlob = null;
+    let lastOutputMime = "video/mp4";
+    let lastOutputName = "body-face-scan.mp4";
     let wakeLock = null;
 
     let rawScan = {
@@ -654,6 +685,57 @@
       const s = Math.floor(sec % 60);
       return `${toPersianDigits(String(m).padStart(2, "0"))}:${toPersianDigits(String(s).padStart(2, "0"))}`;
     }
+
+    function resetDownloadState(hintText) {
+      if (outputUrl) {
+        URL.revokeObjectURL(outputUrl);
+        outputUrl = null;
+      }
+      lastOutputBlob = null;
+      lastOutputMime = "video/mp4";
+      lastOutputName = "body-face-scan.mp4";
+      btnManualDownload.disabled = true;
+      btnManualDownload.textContent = "دانلود دستی ویدیوی خروجی";
+      btnShareVideo.style.display = "none";
+      downloadHint.textContent = hintText || "پس از پایان مرحله ۲ (ساخت خروجی)، این دکمه برای دانلود دستی فعال می‌شود.";
+      downloadHint.style.color = "var(--muted)";
+    }
+
+    function triggerManualDownload() {
+      if (!lastOutputBlob) return;
+      if (!outputUrl) outputUrl = URL.createObjectURL(lastOutputBlob);
+      const a = document.createElement("a");
+      a.href = outputUrl;
+      a.download = lastOutputName;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 1500);
+    }
+
+    btnManualDownload.addEventListener("click", () => {
+      if (!lastOutputBlob) return;
+      triggerManualDownload();
+      downloadHint.textContent = "درخواست دانلود فرستاده شد؛ اگر باز هم ذخیره نشد، دکمه آبی Share را بزن.";
+      downloadHint.style.color = "var(--ok)";
+    });
+
+    btnShareVideo.addEventListener("click", async () => {
+      if (!lastOutputBlob) return;
+      try {
+        const file = new File([lastOutputBlob], lastOutputName, { type: lastOutputMime });
+        await navigator.share({
+          files: [file],
+          title: "ویدیوی تحلیل زبان بدن"
+        });
+      } catch (e) {
+        if (e && e.name !== "AbortError") {
+          downloadHint.textContent = "اشتراک‌گذاری انجام نشد؛ از دکمه سبز «دانلود دستی» استفاده کن.";
+          downloadHint.style.color = "#fca5a5";
+        }
+      }
+    });
 
     function withTimeout(promise, ms, fallbackVal) {
       return new Promise((resolve) => {
@@ -992,7 +1074,6 @@
         const { FaceLandmarker, PoseLandmarker } = mpModule;
         const offlineFileset = { wasmLoaderPath: wasmLoaderUrl, wasmBinaryPath: wasmBinaryUrl };
 
-        // numFaces: 4 برای تشخیص نماهای گروهی میزگرد و تفکیک دقیق مجری از کارشناس
         const faceOpts = {
           outputFaceBlendshapes: true,
           runningMode: "VIDEO",
@@ -1157,7 +1238,7 @@
     }
 
     // =========================================================================
-    // ۳. تشخیص کات تقویت‌شده (لُما + هیستوگرام + گرید ۴×۴ RGB برای استودیوهای هم‌رنگ)
+    // ۳. تشخیص کات تقویت‌شده (لُما + هیستوگرام + گرید ۴×۴ RGB)
     // =========================================================================
 
     function computeCutMetrics(prev) {
@@ -1220,7 +1301,6 @@
 
       const mad = prev ? sumDiff / n : 0;
       const avgBlockRgbDiff = prev ? rgbDiffSum / 16 : 0;
-      // تشخیص کات هم در تغییر کل صحنه و هم در جابه‌جایی دوربین داخل یک استودیوی هم‌رنگ
       const hardCut = Boolean(
         prev && (
           mad > 25 ||
@@ -1526,6 +1606,7 @@
       analysisResult.alerts = [];
       analysisResult.targetVisuals = [];
       baselineCard.style.display = "none";
+      resetDownloadState("پس از پایان مرحله ۲ (ساخت خروجی)، این دکمه برای دانلود دستی فعال می‌شود.");
 
       if (videoUrl) URL.revokeObjectURL(videoUrl);
       videoUrl = URL.createObjectURL(file);
@@ -1536,7 +1617,6 @@
         fitCanvases();
         placeholder.style.display = "none";
         outCanvas.style.display = "block";
-        downloadLink.style.display = "none";
         progressWrap.style.display = "none";
         categorySummary.innerHTML = '<span class="cat-chip ok">صداقت کامل</span>';
         eventLog.innerHTML = '<div style="opacity:0.65;">ویدیو آماده اسکن با فیلتر نماهای باز و کات‌های استودیو است.</div>';
@@ -1666,7 +1746,6 @@
               const box = { minX, maxX, minY, maxY };
               const boxW = maxX - minX;
               const boxH = maxY - minY;
-              // علامت‌گذاری چهره‌های ریز در نمای باز (مثل میزگرد ۴ نفره) تا باعث خطای عضلانی نشوند
               const isTiny = boxH < 0.11 || boxW < 0.062;
 
               const faceCoords = new Float32Array(FLAT_FACE_INDICES.length * 2);
@@ -1732,7 +1811,6 @@
               });
             }
 
-            // اجرای مدل بدن فقط در نمای تک‌نفره نزدیک/متوسط (غیرفعال در نمای باز چندنفره)
             const nonTinyCount = candidates.filter((c) => !c.isTiny).length;
             const isSoloCloseOrMid = candidates.length === 1 && nonTinyCount === 1;
             const runPoseThisFrame = poseLandmarker && isSoloCloseOrMid && (totalFrames % 3 === 1 || cutInfo.hardCut);
@@ -1887,7 +1965,6 @@
 
         activeInShot = activeInShot.filter((tr) => fr.t - tr.lastT <= 0.45);
 
-        // فقط چهره‌های واضح (غیرریز) وارد تِرَک‌لت می‌شوند تا میزگرد ۴ نفره باعث نویز نشود
         const validCands = fr.candidates.filter((c) => !c.isTiny && c.sig);
         const usedTracklets = new Set();
         const usedCands = new Set();
@@ -1981,7 +2058,6 @@
       const medGrad = medianNum(grads);
       const medColor = medianNum(colors);
 
-      // گیت سخت‌گیرتر برای جلوگیری از ادغام مجری و کارشناس در نور مشابه استودیو
       const ok = medScore >= 0.60 && medHp >= 0.36 && medGrad >= 0.37 && medColor >= 0.45;
       return { ok, score: medScore, hpSim: medHp, gradSim: medGrad, colorSim: medColor };
     }
@@ -2014,7 +2090,6 @@
         return { acceptedIds };
       }
 
-      // حالت dominant: اولویت با چهره‌هایی که در نمای نزدیک/تک‌نفره بیشترین حضور را دارند
       const byQuality = [...tracklets].sort((a, b) => {
         const scoreA = a.items.length * (0.6 + a.soloRatio * 0.6);
         const scoreB = b.items.length * (0.6 + b.soloRatio * 0.6);
@@ -2038,7 +2113,6 @@
           bestCluster.trackletIds.add(tr.id);
           bestCluster.totalFrames += tr.items.length;
           bestCluster.totalArea += tr.totalArea;
-          // فقط از شات‌های تک‌نفره با تطابق قوی برای یادگیری زاویه سه‌رخ استفاده شود
           if (tr.soloRatio >= 0.75 && bestMatch.score >= 0.69 && bestMatch.hpSim >= 0.46 && bestMatch.gradSim >= 0.46 && bestCluster.protos.length < 10) {
             for (const np of tr.protos) {
               if (bestCluster.protos.length < 10 && bestCluster.protos.every((p) => Math.abs(p.yaw - np.yaw) >= 8)) {
@@ -2061,7 +2135,6 @@
     }
 
     function attachBodyToTarget(body, targetCand, candCount) {
-      // اگر بیش از ۱ نفر در تصویر باشد، اسکلت بدن را به هیچ وجه وصل نکن تا حرکت مجری با کارشناس قاطی نشود
       if (!body || !targetCand || candCount !== 1) return null;
       const box = targetCand.box;
       const cx = (box.minX + box.maxX) / 2;
@@ -2137,7 +2210,6 @@
       } else {
         for (const tr of tracklets) {
           if (!acceptedIds.has(tr.id)) continue;
-          // حذف ری‌اکشن‌شات‌ها و پلان‌های خیلی کوتاه بین کات‌های مجری و کارشناس
           if (tr.duration < minShotDurationSec) {
             shortCutCount++;
             continue;
@@ -2243,9 +2315,7 @@
       const zOf = (val, stat) => (val - stat.med) / stat.scale;
       const cues = [];
 
-      // -----------------------------------------------------------------------
       // کانال ۱: تحلیل چهره، چشم و لب (سخت‌گیر + برچسب‌های نتیجه‌محور)
-      // -----------------------------------------------------------------------
       const facePitchBase = computeMedianAndMad(targetFrames.map((f) => f.face.pitch), 5.0);
       const fBase = {
         au1: computeMedianAndMad(targetFrames.map((f) => f.face.au1), 0.05),
@@ -2379,14 +2449,12 @@
         const isExtremeProfile = Math.abs(fc.yaw) > 25;
         const readingNotes = isSpeechMode && (fc.pitch - facePitchBase.med > 11 || fc.gazeDown > 0.58);
 
-        // بررسی باز شدن اخیر فک (برای حذف خطای ادای حروف لبی وسط جملات)
         let recentMaxJaw = fc.jawOpen;
         for (let k = i - 1; k >= 0 && t - targetFrames[k].t <= 0.30; k--) {
           if (targetFrames[k].isCutBoundary) break;
           if (targetFrames[k].face.jawOpen > recentMaxJaw) recentMaxJaw = targetFrames[k].face.jawOpen;
         }
 
-        // ۱) انقباض ابرو -> تنش درونی
         const zAu1 = zOf(fc.au1, fBase.au1);
         const zAu4 = zOf(fc.au4, fBase.au4);
         const bothBrows = fc.au1 > 0.20 && fc.au4 > 0.20 && Math.max(zAu1, zAu4) > 2.2;
@@ -2404,7 +2472,6 @@
           });
         });
 
-        // ۲) فشردن لب (فیلترشده در برابر ادای حروف لبی) -> کنترل هیجان
         const zLip = zOf(fc.au23_24, fBase.au23_24);
         const lipCond = zLip > 2.35 && fc.au23_24 > 0.34 && fc.jawOpen < 0.12 && recentMaxJaw < 0.18;
         checkSustained("lip", lipCond, t, 0.28, (st) => {
@@ -2419,7 +2486,6 @@
           });
         });
 
-        // ۳) عدم تقارن لب / چین بینی -> عدم پذیرش
         const contemptVal = !isExtremeProfile ? (fc.au14Asym + fc.au12Asym * 0.7) : 0;
         const zContempt = zOf(contemptVal, fBase.au14);
         const zSneer = zOf(fc.au9, fBase.au9);
@@ -2436,7 +2502,6 @@
           });
         });
 
-        // ۴) کشیدگی افقی لب -> استرس
         const zAu20 = zOf(fc.au20, fBase.au20);
         checkSustained("au20", zAu20 > 2.4 && fc.au20 > 0.28 && fc.jawOpen < 0.20, t, 0.22, (st) => {
           cues.push({
@@ -2450,7 +2515,6 @@
           });
         });
 
-        // ۵) لبخند بدون درگیری چشم -> نقاب هیجانی
         const fakeSmile = fc.au12 > 0.40 && (fc.au12 - fc.au6) > 0.28 && fc.jawOpen < 0.26;
         checkSustained("fakeSmile", fakeSmile, t, 0.35, (st) => {
           cues.push({
@@ -2464,7 +2528,6 @@
           });
         });
 
-        // ۶) حرکت سریع چپ‌وراست سر -> واکنش حرکتی (بدون ادعای تناقض با کلام)
         const dYaw = (fc.yaw - pfc.yaw) / dt;
         if (Math.abs(dYaw) > 28 && Math.abs(dYaw) < 180) {
           const dir = Math.sign(dYaw);
@@ -2487,7 +2550,6 @@
           prevYawDir = dir;
         }
 
-        // ۷) تغییر ناگهانی نگاه -> تردید
         if (!readingNotes) {
           const gVal = Math.max(fc.gazeHoriz, fc.gazeUp);
           const zGaze = zOf(gVal, fBase.gaze);
@@ -2508,9 +2570,7 @@
         }
       }
 
-      // -----------------------------------------------------------------------
       // کانال ۲: تحلیل بدن، شانه و دست (فقط روی فریم‌های poseFresh تک‌نفره)
-      // -----------------------------------------------------------------------
       const bodyFrames = targetFrames.filter((f) => f.body && f.poseFresh && f.candCount === 1);
       if (bodyFrames.length >= 8) {
         const bBase = {
@@ -2582,7 +2642,6 @@
           const pb = prev.body;
           const readingNotes = isSpeechMode && (cur.face.pitch - facePitchBase.med > 11);
 
-          // بالا رفتن یک‌طرفه شانه -> تردید
           const zShrug = Math.abs(zOf(b.shrugAsym, bBase.shrugAsym));
           const oneShoulderElevated =
             (bBase.lShY.med - b.lShY > b.shWidth * 0.052) ||
@@ -2599,7 +2658,6 @@
             });
           });
 
-          // بالا کشیدن هر دو شانه -> واکنش تدافعی
           if (!readingNotes) {
             const zNeck = zOf(b.neckRatio, bBase.neck);
             const bothShouldersUp =
@@ -2691,9 +2749,7 @@
         }
       }
 
-      // -----------------------------------------------------------------------
-      // کانال ۳: تنش صوتی (فقط در نمای تک‌نفره و وقتی دهان خود سوژه در حال حرکت است)
-      // -----------------------------------------------------------------------
+      // کانال ۳: تنش صوتی (فقط تک‌نفره + حرکت دهان خود سوژه)
       const isTargetSpeakingSoloAt = (t) => {
         let minJaw = 1, maxJaw = 0, cnt = 0;
         for (let i = 0; i < targetFrames.length; i++) {
@@ -2738,9 +2794,7 @@
         }
       }
 
-      // -----------------------------------------------------------------------
       // خوشه‌بندی سخت‌گیر (روی سخت‌گیری ۷۰٪ به بالا، حداقل ۲ نشانه مستقل اجباری است)
-      // -----------------------------------------------------------------------
       const cleanCues = cues.filter((c) => !isInsideCutGuard(c.t));
       cleanCues.sort((a, b) => a.t - b.t);
 
@@ -3238,7 +3292,7 @@
     }
 
     // =========================================================================
-    // ۷. مرحله ۲: ضبط و خروجی با کیفیت بالا و سینک صدا
+    // ۷. مرحله ۲: ضبط و خروجی باکیفیت + دکمه دستی و Share مطمئن
     // =========================================================================
 
     function pickFastMobileCodec() {
@@ -3322,26 +3376,88 @@
           ? { mimeType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 }
           : { videoBitsPerSecond: bitrate };
 
-        mediaRecorder = new MediaRecorder(combined, opts);
+        try {
+          mediaRecorder = new MediaRecorder(combined, opts);
+        } catch (recErr) {
+          // پشتیبان اگر کروم اندروید کدک اعلام‌شده را حین ساخت رد کند
+          mediaRecorder = new MediaRecorder(combined);
+        }
+
         mediaRecorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
         };
+
+        mediaRecorder.onerror = (ev) => {
+          const msg = ev && ev.error ? ev.error.message : "خطای انکودر ویدیو";
+          setStatus("خطا در ضبط ویدیو", "error");
+          downloadHint.textContent = `خطا در ضبط (${msg}). کیفیت 540p را امتحان کن.`;
+          downloadHint.style.color = "#fca5a5";
+          btnManualDownload.disabled = true;
+        };
+
         mediaRecorder.onstop = () => {
           const finalMime = mediaRecorder.mimeType || mimeType || "video/webm";
           const ext = finalMime.includes("mp4") ? "mp4" : "webm";
+
+          if (!recordedChunks.length) {
+            setStatus("خطا: خروجی خالی است", "error");
+            setProgress("ضبط خالی بود", 0);
+            downloadHint.textContent = "داده‌ای ضبط نشد؛ با کیفیت 540p دوباره امتحان کن.";
+            downloadHint.style.color = "#fca5a5";
+            btnManualDownload.disabled = true;
+            btnShareVideo.style.display = "none";
+            return;
+          }
+
           const blob = new Blob(recordedChunks, { type: finalMime });
           recordedChunks = [];
+
+          if (!blob.size) {
+            setStatus("خطا: حجم فایل صفر است", "error");
+            downloadHint.textContent = "حجم خروجی صفر شد؛ یک‌بار دیگر امتحان کن.";
+            downloadHint.style.color = "#fca5a5";
+            btnManualDownload.disabled = true;
+            btnShareVideo.style.display = "none";
+            return;
+          }
+
           if (outputUrl) URL.revokeObjectURL(outputUrl);
           outputUrl = URL.createObjectURL(blob);
+          lastOutputBlob = blob;
+          lastOutputMime = finalMime;
+          lastOutputName = `body-face-scan-${Date.now()}.${ext}`;
 
-          downloadLink.href = outputUrl;
-          downloadLink.download = `body-face-scan-${Date.now()}.${ext}`;
-          downloadLink.textContent = `ذخیره ویدیوی خروجی (.${ext.toUpperCase()})`;
-          downloadLink.style.display = "block";
-          downloadLink.click();
-          setStatus("ویدیو با موفقیت ذخیره شد", "ready");
-          setProgress("ذخیره کامل شد", 100, "ok");
+          btnManualDownload.textContent = `دانلود دستی ویدیو (${formatMB(blob.size)} مگابایت • ${ext.toUpperCase()})`;
+          btnManualDownload.disabled = false;
+
+          let canShareFile = false;
+          try {
+            if (typeof navigator.share === "function" && typeof File === "function") {
+              const testFile = new File([blob], lastOutputName, { type: finalMime });
+              canShareFile = !navigator.canShare || navigator.canShare({ files: [testFile] });
+            }
+          } catch (e) {
+            canShareFile = false;
+          }
+          btnShareVideo.style.display = canShareFile ? "block" : "none";
+
+          downloadHint.textContent = autoDownloadEl.checked
+            ? "ویدیو آماده است؛ اگر دانلود خودکار شروع نشد، دکمه سبز بالا را بزن."
+            : "ویدیو آماده است؛ برای ذخیره روی گوشی دکمه سبز بالا را بزن.";
+          downloadHint.style.color = "var(--ok)";
+
+          setStatus("ویدیو آماده دانلود است", "ready");
+          setProgress("آماده دانلود", 100, "ok");
+
+          try {
+            downloadPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+          } catch (e) {}
+
+          if (autoDownloadEl.checked) {
+            setTimeout(() => triggerManualDownload(), 250);
+          }
         };
+
         mediaRecorder.start(1000);
       }
 
@@ -3352,6 +3468,8 @@
         srcVideo.onended = null;
         releaseWakeLock();
         if (record && mediaRecorder && mediaRecorder.state !== "inactive") {
+          setStatus("در حال آماده‌سازی فایل خروجی...", "busy");
+          setProgress("نهایی‌سازی فایل ویدیو...", 99, "scan");
           mediaRecorder.stop();
         } else {
           setStatus("آماده (آفلاین فعال)", "ready");
@@ -3407,7 +3525,9 @@
       btnPreview.disabled = true;
       btnRecord.disabled = true;
       btnStop.style.display = "block";
-      downloadLink.style.display = "none";
+      if (record) {
+        resetDownloadState("در حال ساخت ویدیوی خروجی... پس از پایان، دکمه دانلود فعال می‌شود.");
+      }
 
       if (!rawScan.valid) {
         const ok = await runMultimodalScanPass();
@@ -3426,6 +3546,7 @@
     }
 
     function cancelAll() {
+      const wasExporting = mode === "exporting";
       abortFlag = true;
       releaseWakeLock();
       if (rafId) cancelAnimationFrame(rafId);
@@ -3437,7 +3558,12 @@
 
       if (mediaRecorder && mediaRecorder.state !== "inactive") {
         mediaRecorder.onstop = null;
-        mediaRecorder.stop();
+        mediaRecorder.onerror = null;
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      if (wasExporting && !lastOutputBlob) {
+        downloadHint.textContent = "ضبط متوقف شد؛ برای خروجی دوباره «تحلیل و ذخیره ویدیو» را بزن.";
+        downloadHint.style.color = "var(--muted)";
       }
       mode = "idle";
       btnStop.style.display = "none";
