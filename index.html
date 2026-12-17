@@ -238,7 +238,7 @@
 
     .baseline-card strong {
       display: block;
-      font-size: 0.81rem;
+      font-size: 0.80rem;
       color: var(--text);
       margin-top: 2px;
     }
@@ -304,7 +304,7 @@
     .log-box {
       font-size: 0.76rem;
       color: var(--muted);
-      max-height: 185px;
+      max-height: 195px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -359,7 +359,7 @@
   <div class="app">
     <div class="card">
       <div class="header">
-        <h1>اسکنر چندوجهی زبان بدن (تحلیل دقیق خط پایه)</h1>
+        <h1>اسکنر چندوجهی زبان بدن (دقت بالا + ضد کات)</h1>
         <span id="modelStatus" class="status-pill busy">در حال راه‌اندازی...</span>
       </div>
 
@@ -381,7 +381,7 @@
     <div class="card">
       <div class="stage-wrap">
         <div id="placeholder" class="placeholder">
-          ویدیوی سخنرانی یا مصاحبه را انتخاب کن؛ تحلیل فقط تغییرات رفتاری قابل اندازه‌گیری نسبت به خط پایه همان شخص را گزارش می‌دهد.
+          ویدیوی سخنرانی، میزگرد یا مصاحبه را انتخاب کن؛ سیستم نماهای باز چندنفره، کات‌های کوتاه بین مجری و کارشناس و حرکات تکی عادی را فیلتر می‌کند و فقط خوشه‌های تاییدشده را با عنوان نتیجه نمایش می‌دهد.
         </div>
         <canvas id="outCanvas" style="display:none;"></canvas>
       </div>
@@ -406,7 +406,7 @@
         <div class="field">
           <label><span>نوع موقعیت ویدیو</span></label>
           <select id="contextMode">
-            <option value="speech" selected>سخنرانی / چهره سیاسی (فیلتر متن و جمعیت)</option>
+            <option value="speech" selected>سخنرانی / میزگرد سیاسی (فیلتر سخت‌گیر کات و متن)</option>
             <option value="interview">مصاحبه / گفتگوی دونفره (حساس به تغییر نگاه)</option>
           </select>
         </div>
@@ -414,7 +414,7 @@
         <div class="field">
           <label><span>قفل هویت روی سوژه اصلی</span></label>
           <select id="lockMode">
-            <option value="dominant" selected>چهره غالب (کسی که بیشترین بار دیده می‌شود)</option>
+            <option value="dominant" selected>چهره غالب (کسی که بیشترین کلوزآپ را دارد)</option>
             <option value="first">فرد اول ویدیو (نادیده گرفتن بقیه)</option>
             <option value="off">غیرفعال (تحلیل تمام چهره‌ها)</option>
           </select>
@@ -425,17 +425,17 @@
         <div class="field">
           <label>
             <span>سخت‌گیری موتور علمی (تغییر آنی)</span>
-            <strong id="sensLabel">سخت‌گیری کامل (۸۰٪)</strong>
+            <strong id="sensLabel">حداکثر سخت‌گیری (۹۰٪)</strong>
           </label>
-          <input id="sensitivity" type="range" min="25" max="80" value="80" />
+          <input id="sensitivity" type="range" min="30" max="95" value="90" />
         </div>
 
         <div class="field">
           <label><span>کیفیت خروجی روی موبایل</span></label>
           <select id="maxRes">
-            <option value="720" selected>720p (پیشنهادی و پایدار)</option>
-            <option value="540">540p (خیلی سبک برای ویدیوهای طولانی)</option>
-            <option value="1080">1080p (کیفیت بالا)</option>
+            <option value="720" selected>720p (کیفیت بالا و پایدار)</option>
+            <option value="1080">1080p (بیشترین وضوح)</option>
+            <option value="540">540p (سبک برای ویدیوهای طولانی)</option>
           </select>
         </div>
       </div>
@@ -447,15 +447,15 @@
 
       <div class="toggles">
         <label><input id="showFaceScan" type="checkbox" checked /> اسکن چهره، چشم و لب</label>
-        <label><input id="showBodyScan" type="checkbox" checked /> اسکن بدن، شانه و دست</label>
+        <label><input id="showBodyScan" type="checkbox" checked /> اسکن بدن، شانه و دست (فقط تک‌نفره)</label>
         <label><input id="showRedBorder" type="checkbox" checked /> حاشیه قرمز هشدار</label>
-        <label><input id="enableTouchCue" type="checkbox" /> تشخیص تماس دست با صورت/گردن (نمای باز)</label>
+        <label><input id="enableTouchCue" type="checkbox" /> تماس دست با صورت/گردن (نمای باز)</label>
       </div>
 
       <div id="baselineCard" class="baseline-card">
         <div>پلک پایه<strong id="statBpm">-</strong></div>
-        <div>کات فیلترشده<strong id="statCuts">-</strong></div>
-        <div>فرد غیر<strong id="statIgnored">-</strong></div>
+        <div>کات / پلان کوتاه<strong id="statCuts">-</strong></div>
+        <div>دور / فرد غیر<strong id="statIgnored">-</strong></div>
         <div>خام / تاییدشده<strong id="statClusters">-</strong></div>
       </div>
 
@@ -469,7 +469,7 @@
 
     <div class="card">
       <div class="log-header">
-        <span>خلاصه دسته‌بندی و گزارش سوژه اصلی:</span>
+        <span>خلاصه نتایج رفتاری و جزئیات علمی سوژه اصلی:</span>
         <strong id="totalCountBadge" style="color:var(--ok);">صداقت کامل</strong>
       </div>
       <div id="categorySummary" class="category-summary">
@@ -488,7 +488,7 @@
 
   <video id="srcVideo" playsinline webkit-playsinline preload="auto"></video>
 
-  <!-- گزارشگر خطای مستقل تا صفحه هرگز بی‌صدا روی درصد صفر نماند -->
+  <!-- گزارشگر خطای مستقل -->
   <script>
     (function () {
       function showFatal(msg) {
@@ -576,14 +576,15 @@
     sigCanvas.height = 20;
     const sigCtx = sigCanvas.getContext("2d", { alpha: false, willReadFrequently: true });
 
+    // نام کش ثابت نگه داشته شده تا فایل‌های آفلاین قبلی دوباره دانلود نشوند
     const CACHE_NAME = "multimodal-facs-pose-v2";
     const CACHE_OP_TIMEOUT_MS = 4000;
     const STALL_TIMEOUT_MS = 25000;
     const ALERT_DURATION_SEC = 3.0;
-    const COOLDOWN_AFTER_ALERT_SEC = 2.0;
-    const CUT_GUARD_AFTER_SEC = 0.55;
-    const CUT_GUARD_BEFORE_SEC = 0.12;
-    const SCAN_INTERVAL_SEC = 0.068;
+    const COOLDOWN_AFTER_ALERT_SEC = 3.0;
+    const CUT_GUARD_AFTER_SEC = 1.20;   // محافظ طولانی‌تر بعد از کات بین مجری و کارشناس
+    const CUT_GUARD_BEFORE_SEC = 0.35;  // محافظ قبل از کات
+    const SCAN_INTERVAL_SEC = 0.075;    // ~۱۳.۳ فریم بر ثانیه (دقیق و پایدار برای ویدیوهای طولانی)
 
     const FACE_CONTOURS = {
       lBrow: [70, 63, 105, 66, 107],
@@ -629,6 +630,7 @@
       targetVisuals: [],
       baselineBpm: 0,
       cutCount: 0,
+      shortCutCount: 0,
       ignoredFrames: 0,
       rawCueCount: 0
     };
@@ -692,6 +694,7 @@
       }
       const list = [];
       for (const [category, count] of map.entries()) list.push({ category, count });
+      list.sort((a, b) => b.count - a.count);
       return list;
     }
 
@@ -738,9 +741,9 @@
     function updateSensLabel() {
       const v = Number(sensitivityEl.value);
       let label;
-      if (v >= 75) label = "سخت‌گیری کامل";
-      else if (v >= 60) label = "سخت‌گیر";
-      else if (v >= 45) label = "استاندارد علمی";
+      if (v >= 85) label = "حداکثر سخت‌گیری";
+      else if (v >= 70) label = "سخت‌گیری بالا (فقط خوشه)";
+      else if (v >= 50) label = "استاندارد علمی";
       else label = "حساس";
       sensLabel.textContent = `${label} (${toPersianDigits(v)}٪)`;
     }
@@ -761,7 +764,7 @@
     enableTouchCueEl.addEventListener("change", recomputeIfCached);
 
     // =========================================================================
-    // ۱. کش دائمی آفلاین (مجهز به تایم‌اوت ۴ ثانیه‌ای برای جلوگیری از هنگ)
+    // ۱. کش دائمی آفلاین
     // =========================================================================
 
     function detectWasmSimd() {
@@ -989,13 +992,14 @@
         const { FaceLandmarker, PoseLandmarker } = mpModule;
         const offlineFileset = { wasmLoaderPath: wasmLoaderUrl, wasmBinaryPath: wasmBinaryUrl };
 
+        // numFaces: 4 برای تشخیص نماهای گروهی میزگرد و تفکیک دقیق مجری از کارشناس
         const faceOpts = {
           outputFaceBlendshapes: true,
           runningMode: "VIDEO",
-          numFaces: 2,
-          minFaceDetectionConfidence: 0.22,
-          minFacePresenceConfidence: 0.22,
-          minTrackingConfidence: 0.22
+          numFaces: 4,
+          minFaceDetectionConfidence: 0.25,
+          minFacePresenceConfidence: 0.25,
+          minTrackingConfidence: 0.25
         };
 
         try {
@@ -1014,9 +1018,9 @@
           poseLandmarker = await PoseLandmarker.createFromOptions(offlineFileset, {
             runningMode: "VIDEO",
             numPoses: 1,
-            minPoseDetectionConfidence: 0.25,
-            minPosePresenceConfidence: 0.25,
-            minTrackingConfidence: 0.25,
+            minPoseDetectionConfidence: 0.30,
+            minPosePresenceConfidence: 0.30,
+            minTrackingConfidence: 0.30,
             baseOptions: { modelAssetBuffer: new Uint8Array(poseRawBuf.slice(0)), delegate: "CPU" }
           });
         } catch (poseErr) {
@@ -1064,7 +1068,7 @@
     initModelsOfflineFirst();
 
     // =========================================================================
-    // ۲. کانال صوتی غیرمسدودکننده (۸ کیلوهرتز + Async Chunking)
+    // ۲. کانال صوتی غیرمسدودکننده
     // =========================================================================
 
     async function extractVocalPitchTrackAsync(file) {
@@ -1116,7 +1120,7 @@
 
           if (rms > 0.015) {
             let bestLag = -1;
-            let bestCorr = 0.56;
+            let bestCorr = 0.58;
             for (let lag = minLag; lag <= maxLag; lag++) {
               let num = 0, den1 = 0, den2 = 0;
               for (let i = 0; i < win - lag; i += 2) {
@@ -1153,32 +1157,80 @@
     }
 
     // =========================================================================
-    // ۳. تشخیص کات صحنه + امضای چهره هم‌ترازشده (DoG + گرادیان + رنگ و هندسه)
+    // ۳. تشخیص کات تقویت‌شده (لُما + هیستوگرام + گرید ۴×۴ RGB برای استودیوهای هم‌رنگ)
     // =========================================================================
 
-    function computeCutMetrics(prevLuma, prevHist) {
+    function computeCutMetrics(prev) {
       cutCtx.drawImage(faceCanvas, 0, 0, 32, 18);
       const data = cutCtx.getImageData(0, 0, 32, 18).data;
       const n = 32 * 18;
       const luma = new Uint8Array(n);
       const hist = new Float32Array(16);
+      const blockRgb = new Float32Array(16 * 3);
+      const blockCnt = new Uint16Array(16);
 
       let sumDiff = 0;
-      for (let i = 0; i < n; i++) {
-        const y = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8;
-        luma[i] = y;
-        hist[y >> 4] += 1 / n;
-        if (prevLuma) sumDiff += Math.abs(y - prevLuma[i]);
+      for (let r = 0; r < 18; r++) {
+        const by = Math.min(3, Math.floor((r * 4) / 18));
+        for (let c = 0; c < 32; c++) {
+          const i = r * 32 + c;
+          const p = i * 4;
+          const red = data[p], grn = data[p + 1], blu = data[p + 2];
+          const y = (red * 77 + grn * 150 + blu * 29) >> 8;
+          luma[i] = y;
+          hist[y >> 4] += 1 / n;
+          if (prev) sumDiff += Math.abs(y - prev.luma[i]);
+
+          const bx = c >> 3;
+          const bi = by * 4 + bx;
+          blockRgb[bi * 3] += red;
+          blockRgb[bi * 3 + 1] += grn;
+          blockRgb[bi * 3 + 2] += blu;
+          blockCnt[bi]++;
+        }
+      }
+
+      for (let bi = 0; bi < 16; bi++) {
+        const cnt = blockCnt[bi] || 1;
+        blockRgb[bi * 3] /= cnt;
+        blockRgb[bi * 3 + 1] /= cnt;
+        blockRgb[bi * 3 + 2] /= cnt;
       }
 
       let histDiff = 0;
-      if (prevHist) {
-        for (let b = 0; b < 16; b++) histDiff += Math.abs(hist[b] - prevHist[b]);
+      let changedBlocks = 0;
+      let centerChanged = 0;
+      let rgbDiffSum = 0;
+
+      if (prev) {
+        for (let b = 0; b < 16; b++) histDiff += Math.abs(hist[b] - prev.hist[b]);
+        for (let bi = 0; bi < 16; bi++) {
+          const d =
+            Math.abs(blockRgb[bi * 3] - prev.blockRgb[bi * 3]) +
+            Math.abs(blockRgb[bi * 3 + 1] - prev.blockRgb[bi * 3 + 1]) +
+            Math.abs(blockRgb[bi * 3 + 2] - prev.blockRgb[bi * 3 + 2]);
+          rgbDiffSum += d;
+          if (d > 44) {
+            changedBlocks++;
+            const by = bi >> 2, bx = bi & 3;
+            if ((by === 1 || by === 2) && (bx === 1 || bx === 2)) centerChanged++;
+          }
+        }
       }
 
-      const mad = prevLuma ? sumDiff / n : 0;
-      const hardCut = Boolean(prevLuma && (mad > 28 || histDiff > 0.40));
-      return { luma, hist, mad, histDiff, hardCut };
+      const mad = prev ? sumDiff / n : 0;
+      const avgBlockRgbDiff = prev ? rgbDiffSum / 16 : 0;
+      // تشخیص کات هم در تغییر کل صحنه و هم در جابه‌جایی دوربین داخل یک استودیوی هم‌رنگ
+      const hardCut = Boolean(
+        prev && (
+          mad > 25 ||
+          histDiff > 0.36 ||
+          changedBlocks >= 9 ||
+          (centerChanged >= 3 && avgBlockRgbDiff > 24 && changedBlocks >= 6)
+        )
+      );
+
+      return { luma, hist, blockRgb, mad, histDiff, changedBlocks, hardCut };
     }
 
     function dist3D(a, b) {
@@ -1419,7 +1471,7 @@
     }
 
     // =========================================================================
-    // ۴. آماده‌سازی ویدیو و مرحله ۱ (ثبت poseFresh + نقاط دست با اطمینان بالا)
+    // ۴. آماده‌سازی ویدیو و مرحله ۱ (اسکن چهره ۴ نفره + تشخیص نماهای باز)
     // =========================================================================
 
     function enableButtons() {
@@ -1434,8 +1486,10 @@
       const outScale = Math.min(1, maxDim / Math.max(vw, vh));
       outCanvas.width = Math.max(2, Math.round((vw * outScale) / 2) * 2);
       outCanvas.height = Math.max(2, Math.round((vh * outScale) / 2) * 2);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
-      const fScale = Math.min(1, 384 / Math.max(vw, vh));
+      const fScale = Math.min(1, 416 / Math.max(vw, vh));
       faceCanvas.width = Math.max(64, Math.round(vw * fScale));
       faceCanvas.height = Math.max(64, Math.round(vh * fScale));
 
@@ -1485,7 +1539,7 @@
         downloadLink.style.display = "none";
         progressWrap.style.display = "none";
         categorySummary.innerHTML = '<span class="cat-chip ok">صداقت کامل</span>';
-        eventLog.innerHTML = '<div style="opacity:0.65;">ویدیو آماده اسکن خط پایه روی چهره غالب است.</div>';
+        eventLog.innerHTML = '<div style="opacity:0.65;">ویدیو آماده اسکن با فیلتر نماهای باز و کات‌های استودیو است.</div>';
         totalCountBadge.textContent = "صداقت کامل";
         totalCountBadge.style.color = "var(--ok)";
 
@@ -1519,16 +1573,15 @@
       fitCanvases();
       await acquireWakeLock();
 
-      setStatus("مرحله ۱ از ۲: اسکن پایدار (صدا + چهره + بدن + کات)...", "busy");
-      eventLog.innerHTML = '<div style="opacity:0.65;">در حال استخراج داده‌های سوژه، کات‌ها و تنش صدا...</div>';
+      setStatus("مرحله ۱ از ۲: اسکن دقیق (چهره + بدن + کات + صدا)...", "busy");
+      eventLog.innerHTML = '<div style="opacity:0.65;">در حال شناسایی کات‌ها، نماهای باز و قفل روی سوژه غالب...</div>';
 
       const voicePitch = await extractVocalPitchTrackAsync(selectedFile);
       if (abortFlag) return false;
 
       const frames = [];
       let totalFrames = 0;
-      let prevCutLuma = null;
-      let prevCutHist = null;
+      let prevCut = null;
       let lastPoseBody = null;
       let lastPosePts = null;
 
@@ -1552,7 +1605,7 @@
             totalFrames
           };
           runMultimodalAnalysisEngine();
-          setProgress("مرحله ۱: اسکن و قفل روی سوژه کامل شد", 100, "scan");
+          setProgress("مرحله ۱: اسکن و فیلتر کات‌ها کامل شد", 100, "scan");
           resolve(true);
         }
 
@@ -1583,9 +1636,8 @@
 
             faceCtx.drawImage(srcVideo, 0, 0, faceCanvas.width, faceCanvas.height);
 
-            const cutInfo = computeCutMetrics(prevCutLuma, prevCutHist);
-            prevCutLuma = cutInfo.luma;
-            prevCutHist = cutInfo.hist;
+            const cutInfo = computeCutMetrics(prevCut);
+            prevCut = cutInfo;
 
             faceTsMs += Math.max(20, Math.round(SCAN_INTERVAL_SEC * 1000));
             let faceRes = { faceLandmarks: [], faceBlendshapes: [] };
@@ -1594,7 +1646,7 @@
             } catch (e) {}
 
             const candidates = [];
-            const numDetected = Math.min(2, faceRes.faceLandmarks?.length || 0);
+            const numDetected = Math.min(4, faceRes.faceLandmarks?.length || 0);
 
             for (let fi = 0; fi < numDetected; fi++) {
               const lm = faceRes.faceLandmarks[fi];
@@ -1612,6 +1664,10 @@
                 if (p.y > maxY) maxY = p.y;
               }
               const box = { minX, maxX, minY, maxY };
+              const boxW = maxX - minX;
+              const boxH = maxY - minY;
+              // علامت‌گذاری چهره‌های ریز در نمای باز (مثل میزگرد ۴ نفره) تا باعث خطای عضلانی نشوند
+              const isTiny = boxH < 0.11 || boxW < 0.062;
 
               const faceCoords = new Float32Array(FLAT_FACE_INDICES.length * 2);
               for (let k = 0; k < FLAT_FACE_INDICES.length; k++) {
@@ -1657,12 +1713,13 @@
               const gazeUp = Math.max(bs.eyeLookUpLeft || 0, bs.eyeLookUpRight || 0);
               const gazeDown = Math.max(bs.eyeLookDownLeft || 0, bs.eyeLookDownRight || 0);
 
-              const sig = extractFaceSignature(lm, box, faceCanvas);
+              const sig = isTiny ? null : extractFaceSignature(lm, box, faceCanvas);
 
               candidates.push({
                 box,
                 faceCoords,
                 sig,
+                isTiny,
                 data: {
                   yaw: angles.yaw,
                   pitch: angles.pitch,
@@ -1675,7 +1732,11 @@
               });
             }
 
-            const runPoseThisFrame = poseLandmarker && (totalFrames % 3 === 1 || cutInfo.hardCut);
+            // اجرای مدل بدن فقط در نمای تک‌نفره نزدیک/متوسط (غیرفعال در نمای باز چندنفره)
+            const nonTinyCount = candidates.filter((c) => !c.isTiny).length;
+            const isSoloCloseOrMid = candidates.length === 1 && nonTinyCount === 1;
+            const runPoseThisFrame = poseLandmarker && isSoloCloseOrMid && (totalFrames % 3 === 1 || cutInfo.hardCut);
+
             if (runPoseThisFrame) {
               poseCtx.drawImage(faceCanvas, 0, 0, poseCanvas.width, poseCanvas.height);
               poseTsMs += Math.max(50, Math.round(SCAN_INTERVAL_SEC * 3000));
@@ -1690,20 +1751,19 @@
               if (poseRes.landmarks?.length > 0) {
                 const pl = poseRes.landmarks[0];
                 const lSh = pl[11], rSh = pl[12];
-                const visOk = (p, thr = 0.42) => p && (p.visibility ?? 1) >= thr && p.x >= -0.05 && p.x <= 1.05 && p.y >= -0.05 && p.y <= 1.05;
+                const visOk = (p, thr = 0.55) => p && (p.visibility ?? 0) >= thr && p.x >= -0.05 && p.x <= 1.05 && p.y >= -0.05 && p.y <= 1.05;
 
-                if (visOk(lSh) && visOk(rSh)) {
+                if (visOk(lSh, 0.58) && visOk(rSh, 0.58)) {
                   const shWidth = Math.max(0.05, Math.hypot(lSh.x - rSh.x, lSh.y - rSh.y));
                   const shMidX = (lSh.x + rSh.x) / 2;
                   const shMidY = (lSh.y + rSh.y) / 2;
                   const shrugAsym = (lSh.y - rSh.y) / shWidth;
-                  const poseNose = visOk(pl[0]) ? { x: pl[0].x, y: pl[0].y } : null;
+                  const poseNose = visOk(pl[0], 0.45) ? { x: pl[0].x, y: pl[0].y } : null;
 
-                  // فقط نقاط مچ و انگشت با اطمینان بالا (برای حذف حدس‌های غلط روی کلوزآپ)
                   const hiVisHands = [];
                   for (const hi of [15, 16, 19, 20]) {
                     const hp = pl[hi];
-                    if (hp && (hp.visibility ?? 0) >= 0.72 && hp.x >= 0 && hp.x <= 1 && hp.y >= 0 && hp.y <= 1) {
+                    if (hp && (hp.visibility ?? 0) >= 0.74 && hp.x >= 0 && hp.x <= 1 && hp.y >= 0 && hp.y <= 1) {
                       hiVisHands.push({ x: hp.x, y: hp.y });
                     }
                   }
@@ -1717,13 +1777,16 @@
                     shrugAsym,
                     poseNose,
                     hiVisHands,
-                    lWrist: visOk(pl[15], 0.50) ? { x: pl[15].x, y: pl[15].y } : null,
-                    rWrist: visOk(pl[16], 0.50) ? { x: pl[16].x, y: pl[16].y } : null
+                    lWrist: visOk(pl[15], 0.55) ? { x: pl[15].x, y: pl[15].y } : null,
+                    rWrist: visOk(pl[16], 0.55) ? { x: pl[16].x, y: pl[16].y } : null
                   };
 
-                  lastPosePts = POSE_DRAW_INDICES.map((idx) => (visOk(pl[idx]) ? { x: pl[idx].x, y: pl[idx].y } : null));
+                  lastPosePts = POSE_DRAW_INDICES.map((idx) => (visOk(pl[idx], 0.45) ? { x: pl[idx].x, y: pl[idx].y } : null));
                 }
               }
+            } else if (!isSoloCloseOrMid || cutInfo.hardCut) {
+              lastPoseBody = null;
+              lastPosePts = null;
             }
 
             const poseFresh = Boolean(runPoseThisFrame && lastPoseBody);
@@ -1733,6 +1796,7 @@
               hardCut: cutInfo.hardCut,
               cutMad: cutInfo.mad,
               candidates,
+              candCount: candidates.length,
               body: lastPoseBody,
               posePts: lastPosePts,
               poseFresh
@@ -1742,9 +1806,9 @@
               const W = outCanvas.width;
               const H = outCanvas.height;
               ctx.drawImage(srcVideo, 0, 0, W, H);
-              const firstCand = candidates[0] || null;
+              const previewCand = candidates.find((c) => !c.isTiny) || null;
               drawOverlay(
-                { box: firstCand?.box || null, faceCoords: firstCand?.faceCoords || null, posePts: lastPosePts },
+                { box: previewCand?.box || null, faceCoords: previewCand?.faceCoords || null, posePts: previewCand ? lastPosePts : null },
                 { isAlert: false, alertText: null, alertProgress: 0, tally: [] },
                 W,
                 H,
@@ -1768,7 +1832,7 @@
     }
 
     // =========================================================================
-    // ۵. تِرَک‌لت‌سازی بین کات‌ها + رأی‌گیری هویت کل شات + موتور تحلیل صادقانه
+    // ۵. تِرَک‌لت‌سازی + فیلتر نمای باز/پلان کوتاه + موتور سخت‌گیر علمی
     // =========================================================================
 
     function computeMedianAndMad(values, floor = 0.03) {
@@ -1782,7 +1846,9 @@
     }
 
     function pickTrackletPrototypes(items, maxProtos = 5) {
-      const scored = items.map((it) => {
+      const cleanItems = items.filter((it) => !it.cand.isTiny && it.cand.sig);
+      if (!cleanItems.length) return [];
+      const scored = cleanItems.map((it) => {
         const bw = it.cand.box.maxX - it.cand.box.minX;
         const bh = it.cand.box.maxY - it.cand.box.minY;
         const cleanBonus = (it.cand.data.blinkDominant < 0.35 ? 1 : 0) + (it.cand.data.jawOpen < 0.35 ? 1 : 0);
@@ -1819,14 +1885,16 @@
           activeInShot = [];
         }
 
-        activeInShot = activeInShot.filter((tr) => fr.t - tr.lastT <= 0.50);
+        activeInShot = activeInShot.filter((tr) => fr.t - tr.lastT <= 0.45);
 
+        // فقط چهره‌های واضح (غیرریز) وارد تِرَک‌لت می‌شوند تا میزگرد ۴ نفره باعث نویز نشود
+        const validCands = fr.candidates.filter((c) => !c.isTiny && c.sig);
         const usedTracklets = new Set();
         const usedCands = new Set();
         const pairs = [];
 
-        for (let ci = 0; ci < fr.candidates.length; ci++) {
-          const cand = fr.candidates[ci];
+        for (let ci = 0; ci < validCands.length; ci++) {
+          const cand = validCands[ci];
           const cCx = (cand.box.minX + cand.box.maxX) / 2;
           const cCy = (cand.box.minY + cand.box.maxY) / 2;
           const cW = Math.max(0.05, cand.box.maxX - cand.box.minX);
@@ -1839,9 +1907,9 @@
             const pW = Math.max(0.05, pBox.maxX - pBox.minX);
             const moveDist = Math.hypot(cCx - pCx, cCy - pCy) / pW;
             const sizeDiff = Math.abs(cW - pW) / pW;
-            const madPenalty = fr.cutMad > 13 && (moveDist > 0.22 || sizeDiff > 0.18);
+            const madPenalty = fr.cutMad > 12 && (moveDist > 0.20 || sizeDiff > 0.16);
 
-            if (!madPenalty && moveDist < 0.45 && sizeDiff < 0.34) {
+            if (!madPenalty && moveDist < 0.42 && sizeDiff < 0.30) {
               pairs.push({ ci, ti, moveDist });
             }
           }
@@ -1852,21 +1920,21 @@
           if (usedCands.has(p.ci) || usedTracklets.has(p.ti)) continue;
           usedCands.add(p.ci);
           usedTracklets.add(p.ti);
-          const cand = fr.candidates[p.ci];
+          const cand = validCands[p.ci];
           const tr = activeInShot[p.ti];
-          tr.items.push({ frameIdx: i, t: fr.t, cand });
+          tr.items.push({ frameIdx: i, t: fr.t, cand, solo: fr.candCount === 1 });
           tr.lastT = fr.t;
           tr.lastBox = cand.box;
           tr.totalArea += (cand.box.maxX - cand.box.minX) * (cand.box.maxY - cand.box.minY);
         }
 
-        for (let ci = 0; ci < fr.candidates.length; ci++) {
+        for (let ci = 0; ci < validCands.length; ci++) {
           if (usedCands.has(ci)) continue;
-          const cand = fr.candidates[ci];
+          const cand = validCands[ci];
           const tr = {
             id: nextId++,
             shotIdx,
-            items: [{ frameIdx: i, t: fr.t, cand }],
+            items: [{ frameIdx: i, t: fr.t, cand, solo: fr.candCount === 1 }],
             lastT: fr.t,
             lastBox: cand.box,
             totalArea: (cand.box.maxX - cand.box.minX) * (cand.box.maxY - cand.box.minY),
@@ -1879,6 +1947,8 @@
 
       for (const tr of tracklets) {
         tr.protos = pickTrackletPrototypes(tr.items, 5);
+        tr.duration = tr.items.length > 1 ? (tr.items[tr.items.length - 1].t - tr.items[0].t) : 0;
+        tr.soloRatio = tr.items.filter((x) => x.solo).length / Math.max(1, tr.items.length);
       }
       return tracklets;
     }
@@ -1911,18 +1981,19 @@
       const medGrad = medianNum(grads);
       const medColor = medianNum(colors);
 
-      const ok = medScore >= 0.54 && medHp >= 0.33 && medGrad >= 0.34 && medColor >= 0.40;
+      // گیت سخت‌گیرتر برای جلوگیری از ادغام مجری و کارشناس در نور مشابه استودیو
+      const ok = medScore >= 0.60 && medHp >= 0.36 && medGrad >= 0.37 && medColor >= 0.45;
       return { ok, score: medScore, hpSim: medHp, gradSim: medGrad, colorSim: medColor };
     }
 
     function selectTargetTracklets(tracklets, lockMode) {
       if (lockMode === "off" || !tracklets.length) {
-        return { acceptedIds: null, allTracklets: tracklets };
+        return { acceptedIds: null };
       }
 
       if (lockMode === "first") {
         const ordered = [...tracklets].sort((a, b) => a.items[0].frameIdx - b.items[0].frameIdx || b.totalArea - a.totalArea);
-        const seed = ordered.find((tr) => tr.items.length >= 3) || ordered[0];
+        const seed = ordered.find((tr) => tr.items.length >= 6 && tr.soloRatio >= 0.6) || ordered.find((tr) => tr.items.length >= 4) || ordered[0];
         const protos = [...seed.protos];
         const acceptedIds = new Set([seed.id]);
 
@@ -1931,7 +2002,7 @@
           const m = matchTrackletToProtos(tr, protos);
           if (m.ok) {
             acceptedIds.add(tr.id);
-            if (m.score >= 0.64 && m.hpSim >= 0.43 && m.gradSim >= 0.43 && protos.length < 10) {
+            if (tr.soloRatio >= 0.7 && m.score >= 0.69 && m.hpSim >= 0.46 && m.gradSim >= 0.46 && protos.length < 10) {
               for (const np of tr.protos) {
                 if (protos.length < 10 && protos.every((p) => Math.abs(p.yaw - np.yaw) >= 8)) {
                   protos.push(np);
@@ -1940,13 +2011,18 @@
             }
           }
         }
-        return { acceptedIds, allTracklets: tracklets };
+        return { acceptedIds };
       }
 
-      const byLength = [...tracklets].sort((a, b) => b.items.length - a.items.length || b.totalArea - a.totalArea);
+      // حالت dominant: اولویت با چهره‌هایی که در نمای نزدیک/تک‌نفره بیشترین حضور را دارند
+      const byQuality = [...tracklets].sort((a, b) => {
+        const scoreA = a.items.length * (0.6 + a.soloRatio * 0.6);
+        const scoreB = b.items.length * (0.6 + b.soloRatio * 0.6);
+        return scoreB - scoreA || b.totalArea - a.totalArea;
+      });
       const clusters = [];
 
-      for (const tr of byLength) {
+      for (const tr of byQuality) {
         let bestCluster = null;
         let bestMatch = { ok: false, score: 0 };
 
@@ -1962,7 +2038,8 @@
           bestCluster.trackletIds.add(tr.id);
           bestCluster.totalFrames += tr.items.length;
           bestCluster.totalArea += tr.totalArea;
-          if (bestMatch.score >= 0.64 && bestMatch.hpSim >= 0.43 && bestMatch.gradSim >= 0.43 && bestCluster.protos.length < 10) {
+          // فقط از شات‌های تک‌نفره با تطابق قوی برای یادگیری زاویه سه‌رخ استفاده شود
+          if (tr.soloRatio >= 0.75 && bestMatch.score >= 0.69 && bestMatch.hpSim >= 0.46 && bestMatch.gradSim >= 0.46 && bestCluster.protos.length < 10) {
             for (const np of tr.protos) {
               if (bestCluster.protos.length < 10 && bestCluster.protos.every((p) => Math.abs(p.yaw - np.yaw) >= 8)) {
                 bestCluster.protos.push(np);
@@ -1980,37 +2057,37 @@
       }
 
       clusters.sort((a, b) => b.totalFrames - a.totalFrames || b.totalArea - a.totalArea);
-      return { acceptedIds: clusters[0]?.trackletIds || new Set(), allTracklets: tracklets };
+      return { acceptedIds: clusters[0]?.trackletIds || new Set() };
     }
 
-    function attachBodyToTarget(body, targetCand) {
-      if (!body || !targetCand) return null;
+    function attachBodyToTarget(body, targetCand, candCount) {
+      // اگر بیش از ۱ نفر در تصویر باشد، اسکلت بدن را به هیچ وجه وصل نکن تا حرکت مجری با کارشناس قاطی نشود
+      if (!body || !targetCand || candCount !== 1) return null;
       const box = targetCand.box;
       const cx = (box.minX + box.maxX) / 2;
       const bw = Math.max(0.05, box.maxX - box.minX);
       const bh = Math.max(0.05, box.maxY - box.minY);
 
-      if (Math.abs(body.shMidX - cx) > Math.max(body.shWidth * 0.72, bw * 1.5)) return null;
-      if (body.poseNose && Math.hypot(body.poseNose.x - cx, body.poseNose.y - (box.minY + bh * 0.5)) > Math.max(bw, bh) * 1.0) {
+      if (Math.abs(body.shMidX - cx) > Math.max(body.shWidth * 0.65, bw * 1.35)) return null;
+      if (body.poseNose && Math.hypot(body.poseNose.x - cx, body.poseNose.y - (box.minY + bh * 0.5)) > Math.max(bw, bh) * 0.9) {
         return null;
       }
 
-      // بررسی سخت‌گیرانه تماس دست فقط در ناحیه داخلی صورت (بدون حاشیه گشاد ۱۶ درصدی)
       let handOnFace = false;
       let handOnNeck = false;
       if (body.hiVisHands && body.hiVisHands.length > 0) {
         for (const hp of body.hiVisHands) {
           if (
-            hp.x >= box.minX + bw * 0.12 &&
-            hp.x <= box.maxX - bw * 0.12 &&
+            hp.x >= box.minX + bw * 0.14 &&
+            hp.x <= box.maxX - bw * 0.14 &&
             hp.y >= box.minY + bh * 0.28 &&
             hp.y <= box.maxY - bh * 0.05
           ) {
             handOnFace = true;
           }
           if (
-            Math.abs(hp.x - body.shMidX) <= body.shWidth * 0.22 &&
-            hp.y >= box.maxY + bh * 0.02 &&
+            Math.abs(hp.x - body.shMidX) <= body.shWidth * 0.20 &&
+            hp.y >= box.maxY + bh * 0.03 &&
             hp.y <= body.shMidY - body.shWidth * 0.02
           ) {
             handOnNeck = true;
@@ -2032,10 +2109,11 @@
       const sens = Number(sensitivityEl.value);
       const touchCueOn = enableTouchCueEl.checked;
       const frames = rawScan.frames;
+      const minShotDurationSec = isSpeechMode ? 2.0 : 1.1;
 
       if (frames.length < 8) {
-        analysisResult = { alerts: [], targetVisuals: [], baselineBpm: 0, cutCount: 0, ignoredFrames: 0, rawCueCount: 0 };
-        updateBaselineUi(0, 0, 0, 0, 0);
+        analysisResult = { alerts: [], targetVisuals: [], baselineBpm: 0, cutCount: 0, shortCutCount: 0, ignoredFrames: 0, rawCueCount: 0 };
+        updateBaselineUi(0, 0, 0, 0, 0, 0);
         renderLogList([]);
         return;
       }
@@ -2044,11 +2122,13 @@
       const { acceptedIds } = selectTargetTracklets(tracklets, lockMode);
 
       const acceptedByFrame = new Array(frames.length).fill(null);
+      let shortCutCount = 0;
+
       if (lockMode === "off") {
         for (let i = 0; i < frames.length; i++) {
-          const cands = frames[i].candidates;
-          if (cands.length) {
-            const best = [...cands].sort(
+          const validCands = frames[i].candidates.filter((c) => !c.isTiny);
+          if (validCands.length) {
+            const best = [...validCands].sort(
               (a, b) => (b.box.maxX - b.box.minX) * (b.box.maxY - b.box.minY) - (a.box.maxX - a.box.minX) * (a.box.maxY - a.box.minY)
             )[0];
             acceptedByFrame[i] = { cand: best, trackletId: -1 };
@@ -2057,6 +2137,11 @@
       } else {
         for (const tr of tracklets) {
           if (!acceptedIds.has(tr.id)) continue;
+          // حذف ری‌اکشن‌شات‌ها و پلان‌های خیلی کوتاه بین کات‌های مجری و کارشناس
+          if (tr.duration < minShotDurationSec) {
+            shortCutCount++;
+            continue;
+          }
           for (const it of tr.items) {
             const prev = acceptedByFrame[it.frameIdx];
             if (!prev || tr.items.length > prev.trLen) {
@@ -2081,19 +2166,20 @@
         if (match) {
           const cand = match.cand;
           const switchedTracklet = prevTrackletId !== null && match.trackletId !== prevTrackletId;
-          const gapJump = fr.t - prevTargetTime > 0.55;
+          const gapJump = fr.t - prevTargetTime > 0.50;
           const isCutBoundary = fr.hardCut || gapJump || switchedTracklet;
 
           if (!fr.hardCut && switchedTracklet && prevTargetTime >= 0) {
             cutTimes.push(fr.t);
           }
 
-          const matchedBody = attachBodyToTarget(fr.body, cand);
+          const matchedBody = attachBodyToTarget(fr.body, cand, fr.candCount);
           targetFrames.push({
             t: fr.t,
             face: cand.data,
             body: matchedBody,
             poseFresh: Boolean(fr.poseFresh && matchedBody),
+            candCount: fr.candCount,
             box: cand.box,
             isCutBoundary
           });
@@ -2107,14 +2193,12 @@
           prevTargetTime = fr.t;
           prevTrackletId = match.trackletId;
         } else {
-          const isOtherPerson = fr.candidates.length > 0;
-          if (isOtherPerson) ignoredFrames++;
+          if (fr.candidates.length > 0) ignoredFrames++;
           targetVisuals.push({
             t: fr.t,
             box: null,
             faceCoords: null,
-            posePts: null,
-            isOther: isOtherPerson
+            posePts: null
           });
         }
       }
@@ -2141,16 +2225,17 @@
         return false;
       };
 
-      if (targetFrames.length < 8) {
+      if (targetFrames.length < 10) {
         analysisResult = {
           alerts: [],
           targetVisuals,
           baselineBpm: 0,
           cutCount: mergedCuts.length,
+          shortCutCount,
           ignoredFrames,
           rawCueCount: 0
         };
-        updateBaselineUi(0, mergedCuts.length, ignoredFrames, 0, 0);
+        updateBaselineUi(0, mergedCuts.length, shortCutCount, ignoredFrames, 0, 0);
         renderLogList([]);
         return;
       }
@@ -2159,17 +2244,17 @@
       const cues = [];
 
       // -----------------------------------------------------------------------
-      // کانال ۱: تحلیل چهره، چشم و لب (توصیف حرکتی دقیق و قابل اندازه‌گیری)
+      // کانال ۱: تحلیل چهره، چشم و لب (سخت‌گیر + برچسب‌های نتیجه‌محور)
       // -----------------------------------------------------------------------
       const facePitchBase = computeMedianAndMad(targetFrames.map((f) => f.face.pitch), 5.0);
       const fBase = {
-        au1: computeMedianAndMad(targetFrames.map((f) => f.face.au1), 0.045),
-        au4: computeMedianAndMad(targetFrames.map((f) => f.face.au4), 0.045),
-        au23_24: computeMedianAndMad(targetFrames.map((f) => f.face.au23_24), 0.045),
-        au20: computeMedianAndMad(targetFrames.map((f) => f.face.au20), 0.04),
-        au9: computeMedianAndMad(targetFrames.map((f) => f.face.au9), 0.045),
-        au14: computeMedianAndMad(targetFrames.map((f) => f.face.au14Asym + f.face.au12Asym * 0.7), 0.045),
-        gaze: computeMedianAndMad(targetFrames.map((f) => Math.max(f.face.gazeHoriz, f.face.gazeUp)), 0.06)
+        au1: computeMedianAndMad(targetFrames.map((f) => f.face.au1), 0.05),
+        au4: computeMedianAndMad(targetFrames.map((f) => f.face.au4), 0.05),
+        au23_24: computeMedianAndMad(targetFrames.map((f) => f.face.au23_24), 0.055),
+        au20: computeMedianAndMad(targetFrames.map((f) => f.face.au20), 0.048),
+        au9: computeMedianAndMad(targetFrames.map((f) => f.face.au9), 0.05),
+        au14: computeMedianAndMad(targetFrames.map((f) => f.face.au14Asym + f.face.au12Asym * 0.7), 0.05),
+        gaze: computeMedianAndMad(targetFrames.map((f) => Math.max(f.face.gazeHoriz, f.face.gazeUp)), 0.065)
       };
 
       const blinks = [];
@@ -2181,25 +2266,25 @@
         if (tf.isCutBoundary) inBlink = false;
 
         const fc = tf.face;
-        const readingNotes = isSpeechMode && (fc.pitch - facePitchBase.med > 12 || fc.gazeDown > 0.60);
+        const readingNotes = isSpeechMode && (fc.pitch - facePitchBase.med > 11 || fc.gazeDown > 0.58);
 
-        if (!readingNotes && fc.blinkDominant > 0.42 && !inBlink) {
+        if (!readingNotes && fc.blinkDominant > 0.50 && !inBlink) {
           inBlink = true;
           blinkStart = tf.t;
-        } else if (inBlink && (fc.blinkDominant < 0.24 || readingNotes)) {
+        } else if (inBlink && (fc.blinkDominant < 0.25 || readingNotes)) {
           inBlink = false;
           const dur = tf.t - blinkStart;
           if (!hasCutBetween(blinkStart, tf.t)) {
-            if (dur >= 0.05 && dur <= 0.33) {
+            if (dur >= 0.05 && dur <= 0.36) {
               blinks.push({ startT: blinkStart, endT: tf.t, dur });
-            } else if (dur > 0.33 && dur <= 1.40 && !readingNotes) {
+            } else if (dur >= 0.45 && dur <= 1.35 && !readingNotes) {
               cues.push({
                 t: blinkStart + dur / 2,
                 modality: "face",
                 channel: "eyeblock",
-                category: "بستن طولانی پلک",
-                weight: dur > 0.52 ? 1.55 : 1.18,
-                label: "بسته ماندن طولانی پلک • واکنش احتمالی به تنش",
+                category: "واکنش تدافعی",
+                weight: dur > 0.65 ? 1.48 : 1.22,
+                label: "واکنش تدافعی احتمالی (بسته ماندن طولانی پلک)",
                 code: `Eye Block ${toPersianDigits(dur.toFixed(1))}s`
               });
             }
@@ -2210,7 +2295,7 @@
       let activeSeconds = 0;
       for (let i = 1; i < targetFrames.length; i++) {
         const dt = targetFrames[i].t - targetFrames[i - 1].t;
-        if (!targetFrames[i].isCutBoundary && dt > 0 && dt < 0.55) activeSeconds += dt;
+        if (!targetFrames[i].isCutBoundary && dt > 0 && dt < 0.50) activeSeconds += dt;
       }
       const baselineBpm = Math.max(8, Math.round(blinks.length / Math.max(0.2, activeSeconds / 60)));
 
@@ -2221,18 +2306,18 @@
           : 0;
 
         let burstCount = 1;
-        for (let j = i + 1; j < blinks.length && blinks[j].startT - b.startT <= 2.8; j++) {
+        for (let j = i + 1; j < blinks.length && blinks[j].startT - b.startT <= 2.6; j++) {
           if (hasCutBetween(b.startT, blinks[j].startT)) break;
           burstCount++;
         }
-        if (prevGap >= 2.6 && burstCount >= 3) {
+        if ((prevGap >= 3.2 && burstCount >= 4) || (prevGap >= 4.0 && burstCount >= 3)) {
           cues.push({
             t: b.startT + 0.7,
             modality: "face",
             channel: "blink_rebound",
-            category: "رگبار پلک",
-            weight: 1.55,
-            label: "توقف و پلک‌زدن پشت‌سرهم • احتمال فشار ذهنی",
+            category: "فشار ذهنی",
+            weight: 1.48,
+            label: "فشار ذهنی احتمالی (رگبار جبرانی پلک)",
             code: "Blink Rebound"
           });
           i += burstCount - 1;
@@ -2245,14 +2330,14 @@
           winCount++;
         }
         const localBpm = (winCount / 5.5) * 60;
-        if (winCount >= 4 && localBpm >= Math.max(28, baselineBpm * 1.75)) {
+        if (winCount >= 5 && localBpm >= Math.max(38, baselineBpm * 2.1)) {
           cues.push({
             t: b.startT + 1.0,
             modality: "face",
             channel: "blink_spike",
-            category: "افزایش پلک",
-            weight: localBpm >= baselineBpm * 2.4 ? 1.42 : 1.12,
-            label: "افزایش نرخ پلک نسبت به خط پایه • احتمال استرس",
+            category: "استرس",
+            weight: localBpm >= baselineBpm * 2.6 ? 1.40 : 1.15,
+            label: "استرس احتمالی (افزایش شدید نرخ پلک)",
             code: `Blink ${toPersianDigits(Math.round(localBpm))}/m`
           });
           i += winCount - 1;
@@ -2291,95 +2376,109 @@
         const fc = tf.face;
         const pfc = ptf.face;
         const dt = Math.max(0.03, t - ptf.t);
-        const isExtremeProfile = Math.abs(fc.yaw) > 26;
-        const readingNotes = isSpeechMode && (fc.pitch - facePitchBase.med > 12 || fc.gazeDown > 0.60);
+        const isExtremeProfile = Math.abs(fc.yaw) > 25;
+        const readingNotes = isSpeechMode && (fc.pitch - facePitchBase.med > 11 || fc.gazeDown > 0.58);
 
+        // بررسی باز شدن اخیر فک (برای حذف خطای ادای حروف لبی وسط جملات)
+        let recentMaxJaw = fc.jawOpen;
+        for (let k = i - 1; k >= 0 && t - targetFrames[k].t <= 0.30; k--) {
+          if (targetFrames[k].isCutBoundary) break;
+          if (targetFrames[k].face.jawOpen > recentMaxJaw) recentMaxJaw = targetFrames[k].face.jawOpen;
+        }
+
+        // ۱) انقباض ابرو -> تنش درونی
         const zAu1 = zOf(fc.au1, fBase.au1);
         const zAu4 = zOf(fc.au4, fBase.au4);
-        const bothBrows = fc.au1 > 0.13 && fc.au4 > 0.13;
-        const browHit = (bothBrows && Math.max(zAu1, zAu4) > 1.6) || (zAu1 > 2.0 && fc.au1 > 0.26) || (zAu4 > 1.9 && fc.au4 > 0.24);
-        checkSustained("brow", browHit, t, 0.12, (st) => {
+        const bothBrows = fc.au1 > 0.20 && fc.au4 > 0.20 && Math.max(zAu1, zAu4) > 2.2;
+        const singleStrongBrow = (zAu1 > 2.8 && fc.au1 > 0.36) || (zAu4 > 2.8 && fc.au4 > 0.36);
+        checkSustained("brow", bothBrows || singleStrongBrow, t, 0.24, (st) => {
           const peakZ = Math.max(zAu1, zAu4);
           cues.push({
-            t: st + 0.08,
+            t: st + 0.12,
             modality: "face",
             channel: "au1_4",
-            category: "تنش ابرو",
-            weight: (bothBrows || peakZ > 3.1) ? 1.55 : 1.15,
-            label: "انقباض ابروها • نشانه احتمالی تنش",
+            category: "تنش درونی",
+            weight: (bothBrows || peakZ > 3.5) ? 1.48 : 1.18,
+            label: "تنش درونی احتمالی (انقباض ابرو)",
             code: bothBrows ? "FACS AU1+4" : (zAu1 > zAu4 ? "FACS AU1" : "FACS AU4")
           });
         });
 
+        // ۲) فشردن لب (فیلترشده در برابر ادای حروف لبی) -> کنترل هیجان
         const zLip = zOf(fc.au23_24, fBase.au23_24);
-        checkSustained("lip", zLip > 1.65 && fc.au23_24 > 0.22 && fc.jawOpen < 0.24, t, 0.14, (st) => {
+        const lipCond = zLip > 2.35 && fc.au23_24 > 0.34 && fc.jawOpen < 0.12 && recentMaxJaw < 0.18;
+        checkSustained("lip", lipCond, t, 0.28, (st) => {
           cues.push({
-            t: st + 0.10,
+            t: st + 0.14,
             modality: "face",
             channel: "lip_press",
-            category: "فشردن لب",
-            weight: zLip > 2.9 ? 1.58 : 1.18,
-            label: "فشردن یا جمع شدن لب‌ها • احتمال کنترل هیجان",
+            category: "کنترل هیجان",
+            weight: zLip > 3.3 ? 1.50 : 1.20,
+            label: "کنترل هیجان احتمالی (فشردن لب‌ها)",
             code: "FACS AU24/28"
           });
         });
 
+        // ۳) عدم تقارن لب / چین بینی -> عدم پذیرش
         const contemptVal = !isExtremeProfile ? (fc.au14Asym + fc.au12Asym * 0.7) : 0;
         const zContempt = zOf(contemptVal, fBase.au14);
         const zSneer = zOf(fc.au9, fBase.au9);
-        const contemptHit = (!isExtremeProfile && zContempt > 1.8 && contemptVal > 0.16) || (zSneer > 2.0 && fc.au9 > 0.26);
-        checkSustained("contempt", contemptHit, t, 0.10, (st) => {
+        const contemptHit = (!isExtremeProfile && zContempt > 2.5 && contemptVal > 0.24) || (zSneer > 2.7 && fc.au9 > 0.36);
+        checkSustained("contempt", contemptHit, t, 0.20, (st) => {
           cues.push({
-            t: st + 0.08,
+            t: st + 0.10,
             modality: "face",
             channel: "contempt",
-            category: "تغییر حالت لب",
-            weight: Math.max(zContempt, zSneer) > 3.0 ? 1.55 : 1.18,
-            label: "عدم تقارن لحظه‌ای لب یا چین بینی",
+            category: "عدم پذیرش",
+            weight: Math.max(zContempt, zSneer) > 3.4 ? 1.48 : 1.20,
+            label: "ناخشنودی یا عدم پذیرش احتمالی (عدم تقارن لب)",
             code: "FACS AU14/9"
           });
         });
 
+        // ۴) کشیدگی افقی لب -> استرس
         const zAu20 = zOf(fc.au20, fBase.au20);
-        checkSustained("au20", zAu20 > 1.8 && fc.au20 > 0.19, t, 0.12, (st) => {
+        checkSustained("au20", zAu20 > 2.4 && fc.au20 > 0.28 && fc.jawOpen < 0.20, t, 0.22, (st) => {
           cues.push({
-            t: st + 0.08,
+            t: st + 0.11,
             modality: "face",
             channel: "au20",
-            category: "کشیدگی لب",
-            weight: zAu20 > 3.0 ? 1.48 : 1.10,
-            label: "کشیدگی افقی لب‌ها • نشانه احتمالی استرس",
+            category: "استرس",
+            weight: zAu20 > 3.3 ? 1.42 : 1.15,
+            label: "استرس لحظه‌ای احتمالی (کشیدگی افقی لب)",
             code: "FACS AU20"
           });
         });
 
-        const fakeSmile = fc.au12 > 0.30 && (fc.au12 - fc.au6) > 0.22 && fc.jawOpen < 0.30;
-        checkSustained("fakeSmile", fakeSmile, t, 0.20, (st) => {
+        // ۵) لبخند بدون درگیری چشم -> نقاب هیجانی
+        const fakeSmile = fc.au12 > 0.40 && (fc.au12 - fc.au6) > 0.28 && fc.jawOpen < 0.26;
+        checkSustained("fakeSmile", fakeSmile, t, 0.35, (st) => {
           cues.push({
-            t: st + 0.12,
+            t: st + 0.18,
             modality: "face",
             channel: "mask_smile",
-            category: "لبخند بی‌درگیری چشم",
-            weight: isSpeechMode ? 0.95 : 1.12,
-            label: "لبخند بدون درگیری واضح عضله دور چشم",
+            category: "نقاب هیجانی",
+            weight: isSpeechMode ? 0.90 : 1.10,
+            label: "نقاب هیجانی احتمالی (لبخند بی‌درگیری چشم)",
             code: "Non-Duchenne"
           });
         });
 
+        // ۶) حرکت سریع چپ‌وراست سر -> واکنش حرکتی (بدون ادعای تناقض با کلام)
         const dYaw = (fc.yaw - pfc.yaw) / dt;
-        if (Math.abs(dYaw) > 24 && Math.abs(dYaw) < 180) {
+        if (Math.abs(dYaw) > 28 && Math.abs(dYaw) < 180) {
           const dir = Math.sign(dYaw);
           if (prevYawDir !== 0 && dir !== prevYawDir) {
             yawDirChanges.push(t);
-            yawDirChanges = yawDirChanges.filter((ts) => t - ts <= 0.85);
+            yawDirChanges = yawDirChanges.filter((ts) => t - ts <= 0.80);
             if (yawDirChanges.length >= 2) {
               cues.push({
                 t,
                 modality: "face",
                 channel: "head_micro",
-                category: "تکان سریع سر",
-                weight: 1.08,
-                label: "حرکت سریع چپ‌وراست سر",
+                category: "واکنش حرکتی",
+                weight: 0.85,
+                label: "واکنش حرکتی سریع سر (چپ‌وراست)",
                 code: "Rapid Head-Shake"
               });
               yawDirChanges = [];
@@ -2388,20 +2487,21 @@
           prevYawDir = dir;
         }
 
+        // ۷) تغییر ناگهانی نگاه -> تردید
         if (!readingNotes) {
           const gVal = Math.max(fc.gazeHoriz, fc.gazeUp);
           const zGaze = zOf(gVal, fBase.gaze);
           const gazeCond = isSpeechMode
-            ? (zGaze > 2.25 && gVal > 0.60)
-            : (zGaze > 1.70 && gVal > 0.44);
-          checkSustained("gaze", gazeCond, t, 0.24, (st) => {
+            ? (zGaze > 2.6 && gVal > 0.65)
+            : (zGaze > 2.0 && gVal > 0.52);
+          checkSustained("gaze", gazeCond, t, 0.34, (st) => {
             cues.push({
-              t: st + 0.14,
+              t: st + 0.16,
               modality: "face",
               channel: "gaze",
-              category: "تغییر نگاه",
-              weight: isSpeechMode ? 0.82 : 1.18,
-              label: "تغییر ناگهانی جهت نگاه",
+              category: "تردید",
+              weight: isSpeechMode ? 0.80 : 1.15,
+              label: "تردید احتمالی (تغییر ناگهانی جهت نگاه)",
               code: "Gaze Shift"
             });
           });
@@ -2409,16 +2509,16 @@
       }
 
       // -----------------------------------------------------------------------
-      // کانال ۲: تحلیل بالاتنه، شانه و دست (فقط روی فریم‌های poseFresh واقعی)
+      // کانال ۲: تحلیل بدن، شانه و دست (فقط روی فریم‌های poseFresh تک‌نفره)
       // -----------------------------------------------------------------------
-      const bodyFrames = targetFrames.filter((f) => f.body && f.poseFresh);
-      if (bodyFrames.length >= 6) {
+      const bodyFrames = targetFrames.filter((f) => f.body && f.poseFresh && f.candCount === 1);
+      if (bodyFrames.length >= 8) {
         const bBase = {
-          shrugAsym: computeMedianAndMad(bodyFrames.map((f) => f.body.shrugAsym), 0.028),
-          shWidth: computeMedianAndMad(bodyFrames.map((f) => f.body.shWidth), 0.03),
-          lShY: computeMedianAndMad(bodyFrames.map((f) => f.body.lShY), 0.018),
-          rShY: computeMedianAndMad(bodyFrames.map((f) => f.body.rShY), 0.018),
-          neck: computeMedianAndMad(bodyFrames.map((f) => f.body.neckRatio), 0.04)
+          shrugAsym: computeMedianAndMad(bodyFrames.map((f) => f.body.shrugAsym), 0.032),
+          shWidth: computeMedianAndMad(bodyFrames.map((f) => f.body.shWidth), 0.032),
+          lShY: computeMedianAndMad(bodyFrames.map((f) => f.body.lShY), 0.020),
+          rShY: computeMedianAndMad(bodyFrames.map((f) => f.body.rShY), 0.020),
+          neck: computeMedianAndMad(bodyFrames.map((f) => f.body.neckRatio), 0.045)
         };
 
         const handSpeeds = new Array(bodyFrames.length);
@@ -2451,7 +2551,7 @@
         }
 
         const activeSpeeds = handSpeeds.filter((h) => h.valid && h.sp > 0.05).map((h) => h.sp);
-        const medHandSpeed = activeSpeeds.length >= 6 ? computeMedianAndMad(activeSpeeds, 0.04).med : 0;
+        const medHandSpeed = activeSpeeds.length >= 8 ? computeMedianAndMad(activeSpeeds, 0.04).med : 0;
 
         const bRun = { shrug: 0, turtle: 0, faceTouch: 0, neckTouch: 0, freeze: 0 };
         const resetBodyRuns = () => { for (const k in bRun) bRun[k] = 0; };
@@ -2480,64 +2580,65 @@
           const t = cur.t;
           const b = cur.body;
           const pb = prev.body;
-          const readingNotes = isSpeechMode && (cur.face.pitch - facePitchBase.med > 12);
+          const readingNotes = isSpeechMode && (cur.face.pitch - facePitchBase.med > 11);
 
+          // بالا رفتن یک‌طرفه شانه -> تردید
           const zShrug = Math.abs(zOf(b.shrugAsym, bBase.shrugAsym));
           const oneShoulderElevated =
-            (bBase.lShY.med - b.lShY > b.shWidth * 0.032) ||
-            (bBase.rShY.med - b.rShY > b.shWidth * 0.032);
-          checkBodySustained("shrug", zShrug > 1.95 && oneShoulderElevated, t, 0.14, (st) => {
+            (bBase.lShY.med - b.lShY > b.shWidth * 0.052) ||
+            (bBase.rShY.med - b.rShY > b.shWidth * 0.052);
+          checkBodySustained("shrug", zShrug > 2.55 && oneShoulderElevated, t, 0.35, (st) => {
             cues.push({
-              t: st + 0.10,
+              t: st + 0.16,
               modality: "body",
               channel: "one_shrug",
-              category: "بالا رفتن شانه",
-              weight: zShrug > 2.9 ? 1.50 : 1.22,
-              label: "بالا رفتن یک‌طرفه شانه • احتمال تردید",
+              category: "تردید",
+              weight: zShrug > 3.4 ? 1.45 : 1.20,
+              label: "تردید احتمالی (بالا رفتن یک‌طرفه شانه)",
               code: "One-Sided Shrug"
             });
           });
 
+          // بالا کشیدن هر دو شانه -> واکنش تدافعی
           if (!readingNotes) {
             const zNeck = zOf(b.neckRatio, bBase.neck);
             const bothShouldersUp =
-              (bBase.lShY.med - b.lShY > b.shWidth * 0.028) &&
-              (bBase.rShY.med - b.rShY > b.shWidth * 0.028);
-            checkBodySustained("turtle", zNeck < -1.9 && bothShouldersUp, t, 0.20, (st) => {
+              (bBase.lShY.med - b.lShY > b.shWidth * 0.045) &&
+              (bBase.rShY.med - b.rShY > b.shWidth * 0.045);
+            checkBodySustained("turtle", zNeck < -2.4 && bothShouldersUp, t, 0.40, (st) => {
               cues.push({
-                t: st + 0.14,
+                t: st + 0.20,
                 modality: "body",
                 channel: "turtle_neck",
                 category: "واکنش تدافعی",
                 weight: 1.32,
-                label: "بالا کشیدن هر دو شانه • واکنش تدافعی احتمالی",
+                label: "واکنش تدافعی احتمالی (جمع کردن شانه‌ها)",
                 code: "Shoulder Hunch"
               });
             });
           }
 
-          // فقط در صورت فعال کردن دستی تیک نمای باز، با شرط سخت‌گیرانه ۷۵۰ میلی‌ثانیه
           if (touchCueOn) {
-            checkBodySustained("faceTouch", b.handOnFace, t, 0.75, (st) => {
+            checkBodySustained("faceTouch", b.handOnFace, t, 0.80, (st) => {
               cues.push({
-                t: st + 0.35,
+                t: st + 0.38,
                 modality: "body",
                 channel: "face_touch",
-                category: "تماس با صورت",
+                category: "خودآرام‌سازی",
                 weight: 1.05,
-                label: "احتمال نگه داشتن دست نزدیک صورت (بررسی بصری)",
+                label: "خودآرام‌سازی احتمالی (نگه داشتن دست نزدیک صورت)",
                 code: "Hand Near Face"
               });
             });
 
-            checkBodySustained("neckTouch", b.handOnNeck && !b.handOnFace, t, 0.75, (st) => {
+            checkBodySustained("neckTouch", b.handOnNeck && !b.handOnFace, t, 0.80, (st) => {
               cues.push({
-                t: st + 0.35,
+                t: st + 0.38,
                 modality: "body",
                 channel: "neck_touch",
-                category: "تماس با گردن",
+                category: "خودآرام‌سازی",
                 weight: 1.02,
-                label: "احتمال نگه داشتن دست نزدیک گردن (بررسی بصری)",
+                label: "خودآرام‌سازی احتمالی (نگه داشتن دست نزدیک گردن)",
                 code: "Hand Near Neck"
               });
             });
@@ -2547,19 +2648,19 @@
           }
 
           const dWidthRate = (pb.shWidth - b.shWidth) / (bBase.shWidth.med * dt);
-          if (dWidthRate > 0.34 && dWidthRate < 2.2 && bBase.shWidth.med - b.shWidth > bBase.shWidth.med * 0.05) {
+          if (dWidthRate > 0.48 && dWidthRate < 2.2 && bBase.shWidth.med - b.shWidth > bBase.shWidth.med * 0.08) {
             cues.push({
               t,
               modality: "body",
               channel: "withdrawal",
-              category: "عقب‌کشیدن بدن",
-              weight: 1.08,
-              label: "عقب‌کشیدن سریع بالاتنه • فاصله‌گیری احتمالی",
+              category: "واکنش تدافعی",
+              weight: 1.12,
+              label: "واکنش تدافعی احتمالی (عقب‌کشیدن بالاتنه)",
               code: "Torso Pull-Back"
             });
           }
 
-          if (medHandSpeed > 0.14 && handSpeeds[i].valid) {
+          if (medHandSpeed > 0.16 && handSpeeds[i].valid) {
             let prevSum = 0;
             let prevCnt = 0;
             for (let j = i - 1; j >= 0; j--) {
@@ -2572,15 +2673,15 @@
               }
             }
             const prevWindowSp = prevCnt >= 3 ? (prevSum / prevCnt) : 0;
-            const suddenFreeze = prevWindowSp > medHandSpeed * 1.05 && handSpeeds[i].sp < medHandSpeed * 0.22;
-            checkBodySustained("freeze", suddenFreeze, t, 0.50, (st) => {
+            const suddenFreeze = prevWindowSp > medHandSpeed * 1.15 && handSpeeds[i].sp < medHandSpeed * 0.20;
+            checkBodySustained("freeze", suddenFreeze, t, 0.80, (st) => {
               cues.push({
-                t: st + 0.25,
+                t: st + 0.35,
                 modality: "body",
                 channel: "body_freeze",
-                category: "کاهش تحرک دست",
-                weight: 1.06,
-                label: "کاهش ناگهانی تحرک دست‌ها • احتمال افزایش تمرکز یا تنش",
+                category: "فشار ذهنی",
+                weight: 1.05,
+                label: "فشار ذهنی یا تمرکز احتمالی (کاهش تحرک دست)",
                 code: "Motion Drop"
               });
             });
@@ -2591,21 +2692,25 @@
       }
 
       // -----------------------------------------------------------------------
-      // کانال ۳: تنش صوتی حنجره
+      // کانال ۳: تنش صوتی (فقط در نمای تک‌نفره و وقتی دهان خود سوژه در حال حرکت است)
       // -----------------------------------------------------------------------
-      const isTargetVisibleAt = (t) => {
-        let lo = 0, hi = targetVisuals.length - 1;
-        while (lo < hi) {
-          const mid = (lo + hi + 1) >> 1;
-          if (targetVisuals[mid].t <= t) lo = mid;
-          else hi = mid - 1;
+      const isTargetSpeakingSoloAt = (t) => {
+        let minJaw = 1, maxJaw = 0, cnt = 0;
+        for (let i = 0; i < targetFrames.length; i++) {
+          const tf = targetFrames[i];
+          if (tf.t < t - 0.35) continue;
+          if (tf.t > t + 0.35) break;
+          if (tf.candCount !== 1) return false;
+          if (tf.face.jawOpen < minJaw) minJaw = tf.face.jawOpen;
+          if (tf.face.jawOpen > maxJaw) maxJaw = tf.face.jawOpen;
+          cnt++;
         }
-        return Boolean(targetVisuals[lo]?.box);
+        return cnt >= 3 && (maxJaw - minJaw) >= 0.06;
       };
 
-      const targetVoiced = rawScan.voicePitch.filter((v) => isTargetVisibleAt(v.t));
-      if (targetVoiced.length >= 10) {
-        const f0Base = computeMedianAndMad(targetVoiced.map((v) => v.f0), 10.0);
+      const targetVoiced = rawScan.voicePitch.filter((v) => isTargetSpeakingSoloAt(v.t));
+      if (targetVoiced.length >= 12) {
+        const f0Base = computeMedianAndMad(targetVoiced.map((v) => v.f0), 11.0);
         let pitchRunStart = 0;
 
         for (let i = 0; i < targetVoiced.length; i++) {
@@ -2613,16 +2718,16 @@
           if (i > 0 && hasCutBetween(targetVoiced[i - 1].t, vp.t)) pitchRunStart = 0;
 
           const zF0 = zOf(vp.f0, f0Base);
-          if (zF0 > 1.85 && vp.f0 > f0Base.med * 1.11) {
+          if (zF0 > 2.25 && vp.f0 > f0Base.med * 1.15) {
             if (!pitchRunStart) pitchRunStart = vp.t;
-            else if (vp.t - pitchRunStart >= 0.22) {
+            else if (vp.t - pitchRunStart >= 0.28) {
               cues.push({
-                t: pitchRunStart + 0.12,
+                t: pitchRunStart + 0.14,
                 modality: "voice",
                 channel: "vocal_pitch",
-                category: "تنش صدا",
-                weight: isSpeechMode ? 0.90 : 1.12,
-                label: "افزایش زیر و بمی صدا • تنش صوتی احتمالی",
+                category: "استرس",
+                weight: isSpeechMode ? 0.95 : 1.15,
+                label: "تنش صوتی یا استرس احتمالی (افزایش زیر و بمی صدا)",
                 code: "Vocal F0 Spike"
               });
               pitchRunStart = 0;
@@ -2634,18 +2739,19 @@
       }
 
       // -----------------------------------------------------------------------
-      // خوشه‌بندی چندوجهی کالیبره‌شده
+      // خوشه‌بندی سخت‌گیر (روی سخت‌گیری ۷۰٪ به بالا، حداقل ۲ نشانه مستقل اجباری است)
       // -----------------------------------------------------------------------
       const cleanCues = cues.filter((c) => !isInsideCutGuard(c.t));
       cleanCues.sort((a, b) => a.t - b.t);
 
-      const tNorm = (sens - 25) / 55;
+      const sNorm = (sens - 30) / 65;
+      const requireMultiCue = sens >= 70;
       const triggerThreshold = isSpeechMode
-        ? (1.02 + tNorm * 0.76)
-        : (0.92 + tNorm * 0.66);
+        ? (1.25 + sNorm * 1.45)
+        : (1.12 + sNorm * 1.32);
 
       const alerts = [];
-      let cooldownUntil = 0.5;
+      let cooldownUntil = 0.8;
 
       for (let i = 0; i < cleanCues.length; i++) {
         const anchor = cleanCues[i];
@@ -2655,7 +2761,7 @@
         const seenChannels = new Set([anchor.channel]);
         const seenModalities = new Set([anchor.modality]);
 
-        for (let j = i + 1; j < cleanCues.length && cleanCues[j].t - anchor.t <= 2.5; j++) {
+        for (let j = i + 1; j < cleanCues.length && cleanCues[j].t - anchor.t <= 2.2; j++) {
           if (hasCutBetween(anchor.t, cleanCues[j].t)) break;
           if (!seenChannels.has(cleanCues[j].channel)) {
             seenChannels.add(cleanCues[j].channel);
@@ -2664,9 +2770,11 @@
           }
         }
 
+        if (requireMultiCue && windowCues.length < 2) continue;
+
         let totalWeight = windowCues.reduce((sum, c) => sum + c.weight, 0);
         if (seenModalities.size >= 2) totalWeight *= 1.30;
-        else if (windowCues.length >= 2) totalWeight *= 1.20;
+        else if (windowCues.length >= 2) totalWeight *= 1.18;
 
         windowCues.sort((a, b) => b.weight - a.weight);
         const primary = windowCues[0];
@@ -2691,17 +2799,18 @@
         targetVisuals,
         baselineBpm,
         cutCount: mergedCuts.length,
+        shortCutCount,
         ignoredFrames,
         rawCueCount: cleanCues.length
       };
-      updateBaselineUi(baselineBpm, mergedCuts.length, ignoredFrames, cleanCues.length, alerts.length);
+      updateBaselineUi(baselineBpm, mergedCuts.length, shortCutCount, ignoredFrames, cleanCues.length, alerts.length);
       renderLogList(alerts);
     }
 
-    function updateBaselineUi(bpm, cutCount, ignoredFrames, rawCueCount, alertCount) {
+    function updateBaselineUi(bpm, cutCount, shortCutCount, ignoredFrames, rawCueCount, alertCount) {
       baselineCard.style.display = "grid";
       statBpm.textContent = bpm ? `${toPersianDigits(bpm)}/دقیقه` : "-";
-      statCuts.textContent = `${toPersianDigits(cutCount)} مورد`;
+      statCuts.textContent = `${toPersianDigits(cutCount)} کات / ${toPersianDigits(shortCutCount)} کوتاه`;
       const ignoredSec = Math.round(ignoredFrames * SCAN_INTERVAL_SEC);
       statIgnored.textContent = ignoredFrames > 0 ? `${toPersianDigits(ignoredSec)} ثانیه` : "۰ ثانیه";
       statClusters.textContent = `${toPersianDigits(rawCueCount)} خام ← ${toPersianDigits(alertCount)} تایید`;
@@ -2715,11 +2824,11 @@
         totalCountBadge.textContent = "صداقت کامل";
         totalCountBadge.style.color = "var(--ok)";
         categorySummary.innerHTML = '<span class="cat-chip ok">صداقت کامل</span>';
-        eventLog.innerHTML = '<div style="opacity:0.65;">موردی بالاتر از سطح سخت‌گیری انتخاب‌شده ثبت نشد (صداقت کامل).</div>';
+        eventLog.innerHTML = '<div style="opacity:0.65;">خوشه تاییدشده‌ای بالاتر از سطح سخت‌گیری فعلی ثبت نشد (صداقت کامل).</div>';
         return;
       }
 
-      totalCountBadge.textContent = `${toPersianDigits(alerts.length)} تغییر ثبت‌شده`;
+      totalCountBadge.textContent = `${toPersianDigits(alerts.length)} خوشه تاییدشده`;
       totalCountBadge.style.color = "var(--accent)";
 
       categorySummary.innerHTML = "";
@@ -2769,6 +2878,7 @@
 
       const tally = [];
       for (const [category, count] of tallyMap.entries()) tally.push({ category, count });
+      tally.sort((a, b) => b.count - a.count);
 
       if (active) {
         const progress = Math.max(0, Math.min(1, (active.endT - t) / (active.endT - active.startT)));
@@ -2877,19 +2987,19 @@
     function drawBottomHud(W, H, state, timeSec) {
       const unit = Math.min(W, H) / 720;
       const disclaimer = disclaimerInput.value.trim();
-      const disclaimerH = disclaimer ? Math.max(28, Math.round(H * 0.048)) : 0;
+      const disclaimerH = disclaimer ? Math.max(30, Math.round(H * 0.052)) : 0;
       const marginX = Math.round(14 * unit);
       const gapY = Math.round(8 * unit);
       const pulse = 0.6 + 0.4 * Math.sin(timeSec * 9);
 
       if (disclaimer) {
         ctx.save();
-        ctx.fillStyle = "rgba(12, 14, 18, 0.88)";
+        ctx.fillStyle = "rgba(12, 14, 18, 0.90)";
         ctx.fillRect(0, H - disclaimerH, W, disclaimerH);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
         ctx.fillRect(0, H - disclaimerH, W, 1);
-        ctx.fillStyle = "#d8dee9";
-        const discFont = Math.max(11, Math.round(Math.min(W, H) * 0.023));
+        ctx.fillStyle = "#e2e8f0";
+        const discFont = Math.max(12, Math.round(Math.min(W, H) * 0.025));
         drawFittedText(disclaimer, W / 2, H - disclaimerH / 2, W - 24, discFont, "500", "center");
         ctx.restore();
       }
@@ -2899,7 +3009,7 @@
       if (state.isAlert && state.alertText) {
         const statusH = Math.max(42, Math.round(H * 0.068));
         const boxY = H - disclaimerH - statusH - gapY;
-        const boxW = Math.min(W - marginX * 2, Math.round(640 * unit));
+        const boxW = Math.min(W - marginX * 2, Math.round(660 * unit));
         const boxX = (W - boxW) / 2;
         const radius = Math.round(12 * unit);
 
@@ -3034,7 +3144,7 @@
 
     function drawOverlay(vis, state, W, H, timeSec) {
       const unit = Math.min(W, H) / 720;
-      const disclaimerH = disclaimerInput.value.trim() ? Math.max(28, Math.round(H * 0.048)) : 0;
+      const disclaimerH = disclaimerInput.value.trim() ? Math.max(30, Math.round(H * 0.052)) : 0;
       const pulse = 0.65 + 0.35 * Math.sin(timeSec * 8);
 
       if (state.isAlert && showRedBorderEl.checked) {
@@ -3128,7 +3238,7 @@
     }
 
     // =========================================================================
-    // ۷. مرحله ۲: ضبط و خروجی پایدار و سینک
+    // ۷. مرحله ۲: ضبط و خروجی با کیفیت بالا و سینک صدا
     // =========================================================================
 
     function pickFastMobileCodec() {
@@ -3191,7 +3301,7 @@
       ctx.drawImage(srcVideo, 0, 0, W, H);
       drawOverlay(getVisualAtTime(0, visuals), getHudStateAtTime(0, alerts), W, H, 0);
 
-      setStatus(record ? "مرحله ۲ از ۲: ذخیره روان و سینک..." : "پخش پیش‌نمایش روان...", "busy");
+      setStatus(record ? "مرحله ۲ از ۲: ذخیره باکیفیت و سینک..." : "پخش پیش‌نمایش روان...", "busy");
       setProgress(record ? "مرحله ۲: ضبط خروجی بدون لگ..." : "پخش پیش‌نمایش...", 0);
 
       await srcVideo.play();
@@ -3207,7 +3317,7 @@
 
         const mimeType = pickFastMobileCodec();
         const maxDim = Number(maxResEl.value) || 720;
-        const bitrate = maxDim >= 1080 ? 3800000 : maxDim >= 720 ? 2600000 : 1800000;
+        const bitrate = maxDim >= 1080 ? 5500000 : maxDim >= 720 ? 3400000 : 2000000;
         const opts = mimeType
           ? { mimeType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 }
           : { videoBitsPerSecond: bitrate };
